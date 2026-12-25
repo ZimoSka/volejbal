@@ -1,0 +1,95 @@
+// Minimal in-memory stand-in for the Google services the backend uses.
+'use strict';
+const fs = require('fs');
+const path = require('path');
+const vm = require('vm');
+
+const pad = (n) => String(n).padStart(2, '0');
+const isoDay = (d) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+
+class Cell { constructor(value = '') { this.value = value; this.note = ''; this.formula = ''; } }
+
+class Sheet {
+  constructor(name, rows = [], maxRows = 1000) {
+    this.name = name; this.maxRows = maxRows; this.hiddenRows = new Set(); this.hidden = false;
+    this.cells = rows.map((row) => row.map((v) => new Cell(v)));
+    this.colourWrites = 0;
+  }
+  cell(r, c) {
+    if (r > this.maxRows) throw new Error('Row out of bounds: ' + r);
+    while (this.cells.length < r) this.cells.push([]);
+    const row = this.cells[r - 1];
+    while (row.length < c) row.push(new Cell());
+    return row[c - 1];
+  }
+  getName() { return this.name; }
+  getMaxRows() { return this.maxRows; }
+  insertRowsAfter(_after, count) { this.maxRows += count; }
+  getLastRow() { for (let r = this.cells.length; r; r--) if (this.cells[r - 1].some((c) => c.value !== '')) return r; return 0; }
+  getLastColumn() { return Math.max(0, ...this.cells.map((row) => { for (let c = row.length; c; c--) if (row[c - 1].value !== '') return c; return 0; })); }
+  getRange(r, c, h = 1, w = 1) { return new Range(this, r, c, h, w); }
+  getDataRange() { return this.getRange(1, 1, Math.max(1, this.getLastRow()), Math.max(1, this.getLastColumn())); }
+  clearContents() { this.cells = []; }
+  hideSheet() { this.hidden = true; return this; }
+  isRowHiddenByUser(r) { return this.hiddenRows.has(r); }
+  insertColumnBefore(c) { this.cells.forEach((row) => { while (row.length < c - 1) row.push(new Cell()); row.splice(c - 1, 0, new Cell()); }); }
+  insertColumnAfter(c) { this.insertColumnBefore(c + 1); }
+}
+
+class Range {
+  constructor(sheet, r, c, h, w) { Object.assign(this, { sheet, r, c, h, w }); this.each((cell) => cell); }
+  each(fn) { const out = []; for (let i = 0; i < this.h; i++) { const row = []; for (let j = 0; j < this.w; j++) row.push(fn(this.sheet.cell(this.r + i, this.c + j), i, j)); out.push(row); } return out; }
+  getSheet() { return this.sheet; }
+  getNumColumns() { return this.w; }
+  getValues() { return this.each((c) => c.value); }
+  getValue() { return this.getValues()[0][0]; }
+  getDisplayValues() { return this.each((c) => (c.value instanceof Date || Object.prototype.toString.call(c.value) === '[object Date]' ? isoDay(c.value) : String(c.value))); }
+  getDisplayValue() { return this.getDisplayValues()[0][0]; }
+  setValues(rows) { if (rows.length !== this.h || rows[0].length !== this.w) throw new Error('Size mismatch'); this.each((c, i, j) => { c.value = rows[i][j]; }); return this; }
+  setValue(v) { this.each((c) => { c.value = /^\d{4}-\d\d-\d\d$/.test(v) ? new Date(v + 'T00:00:00') : v; }); return this; }
+  clearContent() { return this.setValue(''); }
+  getNotes() { return this.each((c) => c.note); }
+  getNote() { return this.getNotes()[0][0]; }
+  setNotes(rows) { this.each((c, i, j) => { c.note = rows[i][j]; }); return this; }
+  setNote(n) { this.each((c) => { c.note = n; }); return this; }
+  getFormulaR1C1() { return this.sheet.cell(this.r, this.c).formula; }
+  setFormulaR1C1(f) { const c = this.sheet.cell(this.r, this.c); c.formula = f; c.value = 0; return this; }
+  setNumberFormat() { return this; }
+  setFontColor() { this.sheet.colourWrites++; return this; }
+  setBackground() { this.sheet.colourWrites++; return this; }
+}
+
+/** Loads the backend into its own context, on top of the given tabs. */
+function loadBackend(sheets, clock) {
+  const triggers = [];
+  const cache = new Map();
+  const book = {
+    getSheetByName: (name) => sheets.find((s) => s.name === name) || null,
+    insertSheet: (name) => { const s = new Sheet(name); sheets.push(s); return s; },
+    getNumSheets: () => sheets.length,
+    getSpreadsheetTimeZone: () => 'Europe/Paris'
+  };
+  const trigger = (handler) => ({ getHandlerFunction: () => handler });
+  const builder = (handler) => {
+    const b = { create: () => triggers.push(trigger(handler)) };
+    ['forSpreadsheet', 'onEdit', 'timeBased', 'everyMinutes'].forEach((m) => { b[m] = () => b; });
+    return b;
+  };
+  let locked = false;
+  const context = vm.createContext({
+    SpreadsheetApp: { getActiveSpreadsheet: () => book, flush: () => {} },
+    LockService: { getScriptLock: () => ({ waitLock: () => { if (locked) throw new Error('Nested lock'); locked = true; }, releaseLock: () => { locked = false; } }) },
+    CacheService: { getScriptCache: () => ({ get: (k) => cache.get(k) || null, put: (k, v) => cache.set(k, v) }) },
+    ScriptApp: { getProjectTriggers: () => triggers.slice(), deleteTrigger: (t) => triggers.splice(triggers.indexOf(t), 1), newTrigger: builder },
+    ContentService: { MimeType: { JSON: 'json' }, createTextOutput: (text) => ({ text, setMimeType() { return this; } }) },
+    Utilities: { formatDate: (d) => isoDay(d) }
+  });
+  const dir = path.join(__dirname, '..', 'apps-script');
+  fs.readdirSync(dir).filter((f) => f.endsWith('.gs')).forEach((f) => vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), context, { filename: f }));
+  // The backend must see the test's clock and the same Date class as the fake cells.
+  class FakeDate extends Date { constructor(...a) { if (a.length) super(...a); else super(clock.now); } static now() { return clock.now; } static [Symbol.hasInstance](v) { return Object.prototype.toString.call(v) === '[object Date]'; } }
+  context.Date = FakeDate;
+  return { context, triggers };
+}
+
+module.exports = { Sheet, loadBackend };

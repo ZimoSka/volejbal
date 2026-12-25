@@ -5,8 +5,8 @@ Approved on 2026-12-25: T1, T2 and T3, with the changes included below. T4 to T7
 | # | Subtask | What |
 |---|---|---|
 | **T1 Verify the base** | T1.1 | Done: a private test copy of the sheet exists. The live sheet is not touched until T6. |
-| | T1.A | Existing script read. New proposal for order and log waits for approval: [docs/DESIGN.md](docs/DESIGN.md), section 6. |
-| | T1.3 | Prove the riskiest link on the test copy: read and write through a public Apps Script address, without a Google sign-in. Approved. |
+| | T1.A | Done: existing script read, proposal for order and log approved (Q16): [docs/DESIGN.md](docs/DESIGN.md), section 6. |
+| | T1.3 | Done: reading and writing through a public Apps Script address works without a Google sign-in, from Chrome and Edge, in about 1.5 to 3 seconds. Firefox, phones and a browser with several Google accounts are left for T3.7. |
 | **T2 Backend (Apps Script)** | T2.1 | Read: upcoming dates, status, players, guests, counts. |
 | | T2.2 | Write: yes, rather yes, rather no, no. No protection against other people's edits: the last write wins. |
 | | T2.3 | Guests with a name and who added them. Always substitutes, listed after all players. |
@@ -42,11 +42,6 @@ Approved on 2026-12-25: T1, T2 and T3, with the changes included below. T4 to T7
 | Q8 | Does "rather yes" take a place? | Yes. |
 | Q11 | Repository | Public, the same repository with its history. |
 | Q12 | Guests | Always substitutes, as if they signed up last. |
+| Q16 | Order, log, notes and formatting (docs/DESIGN.md, sections 4 and 6) | Approved. |
 | - | Formatting | The sheet's conditional formatting stays, and nothing is recoloured. |
 | - | Sheet | Some people will keep using only the sheet, so everything works on top of it. |
-
-## Open questions
-
-| # | Question | Proposed answer |
-|---|---|---|
-| Q16 | Is the proposal for order, log, notes and formatting approved? | See [docs/DESIGN.md](docs/DESIGN.md), sections 4 and 6. |

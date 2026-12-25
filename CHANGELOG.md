@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.6.0 - 2026-12-25
+
+- Added the backend (T2): reading, four answers, notes, guests, sign-up order, log, admin actions, and its tests.
+- Recorded the approval of Q16 and the result of T1.3.
+- Withdrew the "not signed in" explanation of the missing numbers (M1) and listed the evidence for each hypothesis.
+
 ## 0.5.1 - 2026-12-25
 
 - Restored the references to people that 0.3.1 had removed.

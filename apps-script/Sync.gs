@@ -1,0 +1,126 @@
+/**
+ * The heart of the backend. It compares the sheet with the last known state, logs every difference and
+ * renumbers the affected dates. It never relies on the details of a single edit, so it does not matter
+ * who changed the sheet, how, or whether Google reported the edit at all.
+ */
+
+var LOG_COLUMNS = ['Pôvodná hodnota', 'Odkiaľ', 'Kto zapísal'];
+
+/** Runs one job at a time. It queues work, it never refuses an entry because of someone else's. */
+function withLock(job) {
+  var lock = LockService.getScriptLock();
+  lock.waitLock(25000);
+  try {
+    return job();
+  } finally {
+    SpreadsheetApp.flush();
+    lock.releaseLock();
+  }
+}
+
+/** source: 'appka' or 'tabuľka'; actor: the name chosen in the app. Call inside withLock. */
+function syncSheet(ctx, source, actor) {
+  var grid = readGrid(ctx);
+  var before = readState(ctx);
+  var now = Date.now();
+  var result = diffStates(before, gridCells(grid), now);
+  if (result.changes.length) {
+    appendLog(ctx, grid, result.changes, now, source, actor);
+    renumber(ctx, grid, result.state, changedDates(ctx, result.changes));
+    writeState(ctx, result.state);
+  }
+  return { grid: grid, state: result.state, changes: result.changes };
+}
+
+/** Installable edit trigger. */
+function onSheetEdited(e) {
+  var tab = e && e.range ? e.range.getSheet().getName() : ATTENDANCE_TAB;
+  if (tab !== ATTENDANCE_TAB) return;
+  syncFromSheet();
+}
+
+/** Timer: catches every edit the trigger missed. */
+function syncFromSheet() {
+  withLock(function () { syncSheet(openAttendance(), 'tabuľka', ''); });
+}
+
+function changedDates(ctx, changes) {
+  var from = today(ctx);
+  var keys = {};
+  changes.forEach(function (change) { if (change.dateKey.slice(0, 10) >= from) keys[change.dateKey] = true; });
+  return Object.keys(keys);
+}
+
+/** Writes the sign-up numbers into the hover notes. Texts in the notes stay. No colours are touched. */
+function renumber(ctx, grid, state, dateKeys) {
+  if (!grid.people.length) return;
+  var first = grid.people[0].row;
+  var height = grid.people[grid.people.length - 1].row - first + 1;
+  dateKeys.forEach(function (key) {
+    var date = findDate(grid, key);
+    if (date.kind === 'cottage') return;
+    var numbers = orderFor(grid, state, key);
+    var range = ctx.sheet.getRange(first, date.column, height, 1);
+    var notes = range.getNotes();
+    var changed = false;
+    grid.people.forEach(function (person) {
+      var current = notes[person.row - first][0];
+      var next = formatHover(numbers[person.name], parseHover(current).text);
+      if (next !== current) { notes[person.row - first][0] = next; changed = true; }
+    });
+    if (changed) range.setNotes(notes);
+  });
+}
+
+function orderFor(grid, state, dateKey) {
+  var entries = [];
+  grid.people.forEach(function (person) {
+    var cell = (state[person.name] || {})[dateKey];
+    if (cell && cell.since) entries.push({ name: person.name, row: person.row, since: cell.since });
+  });
+  return buildOrder(entries);
+}
+
+/** Columns A to E keep the meaning they had in the original script. */
+function appendLog(ctx, grid, changes, now, source, actor) {
+  var log = ctx.book.getSheetByName(LOG_TAB);
+  ensureRows(log, log.getLastRow() + changes.length);
+  var time = new Date(now);
+  var rows = changes.map(function (change) {
+    return [time, '', change.newValue, change.name, change.dateKey.slice(0, 10), change.oldValue, source, actor || ''];
+  });
+  log.getRange(log.getLastRow() + 1, 1, rows.length, rows[0].length).setValues(rows);
+}
+
+function ensureRows(tab, count) {
+  var missing = count - tab.getMaxRows();
+  if (missing > 0) tab.insertRowsAfter(tab.getMaxRows(), missing + 200);
+}
+
+/** The state tab has one row per filled cell: name, date key, value, time of the sign-up. */
+function readState(ctx) {
+  var tab = ctx.book.getSheetByName(STATE_TAB);
+  if (!tab) throw new Error('Run setup first');
+  var state = {};
+  tab.getDataRange().getValues().slice(1).forEach(function (row) {
+    var name = String(row[0]);
+    if (!name) return;
+    state[name] = state[name] || {};
+    if (row[1]) state[name][String(row[1])] = { value: String(row[2]), since: Number(row[3]) || 0 };
+  });
+  return state;
+}
+
+function writeState(ctx, state) {
+  var rows = [['name', 'date', 'value', 'since']];
+  Object.keys(state).forEach(function (name) {
+    rows.push([name, '', '', '']);
+    Object.keys(state[name]).forEach(function (key) {
+      rows.push([name, key, state[name][key].value, state[name][key].since || '']);
+    });
+  });
+  var tab = ctx.book.getSheetByName(STATE_TAB);
+  tab.clearContents();
+  ensureRows(tab, rows.length);
+  tab.getRange(1, 1, rows.length, 4).setNumberFormat('@').setValues(rows);
+}

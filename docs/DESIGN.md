@@ -34,7 +34,7 @@ phone: static page  --HTTPS-->  Google Apps Script (runs as sheet owner)  -->  G
 **Why not serve the page from Apps Script directly?** Google [does not support](https://developers.google.com/apps-script/guide_troubleshooting)
 being signed in to several Google accounts at once for Apps Script web apps, and players may be. The static page therefore
 calls Apps Script with `credentials: "omit"`, so no Google account is involved. Another developer
-[reports](https://groups.google.com/g/google-apps-script-community/c/I434-HY6kLw) that this approach solved the problem. T1.3 verifies it here.
+[reports](https://groups.google.com/g/google-apps-script-community/c/I434-HY6kLw) that this approach solved the problem. T1.3 confirmed it here in Chrome and Edge.
 
 Google's [quotas](https://developers.google.com/apps-script/guides/services/quotas) (30 simultaneous executions per user,
 6 minutes per execution) are far above what a group of this size needs.
@@ -130,11 +130,22 @@ sign-off it lowers the higher numbers by one. Every edit it sees is appended to 
 
 | # | Finding | Cause |
 |---|---|---|
-| M1 | 97 of 380 plain `a` cells of players have no number, and 91 of those are missing from `Log` too. Three people account for most of the gaps: 115 of their 148 entries never reached `Log`. | `onEdit` is a simple trigger, and according to [a published test](https://gist.github.com/tanaikech/4c0067b5faec34e4c8a4b8d24a9350e5) those do not run for people who are not signed in to Google. An installable trigger does. This fits the data but was not reproduced here. |
+| M1 | 97 of 380 plain `a` cells of players have no number, and 91 of those are missing from `Log` too. Three people account for most of the gaps: 115 of their 148 entries never reached `Log`. | Not known. The script was not started at all for those edits. See "What is known about M1". |
 | M2 | 15 of 45 dates have the same number twice. | The number is a count at that moment and is never recalculated. Two people writing at once can get the same one. Typing `a` again gives a new, higher number. |
 | M4 | `A`, `a + name` and similar get no number. | Only an exact lowercase `a` is accepted. |
 | M5 | Inserting a row or a column shifts the data. | Row numbers are fixed in the code, and `zapisy` is addressed by position. |
 | M6 | Entries made by the app would get no number. | Google [does not run edit triggers](https://developers.google.com/apps-script/guides/triggers) for changes made by a script. |
+
+### What is known about M1
+
+| Hypothesis | Prediction | Evidence | Result |
+|---|---|---|---|
+| The person is not signed in to Google | Fails for everyone who is not signed in | The owner sees it both work and fail for people who are not signed in. 1,613 of 1,908 `Log` rows have no e-mail address. | Refuted |
+| The script starts and then fails | Failed runs in the execution list | Last 7 days: 16 runs, 16 `Log` rows, no failure. Older runs could not be checked. | Not supported |
+| Two people write at once | Gaps close to other edits. Google [queues at most two](https://developers.google.com/apps-script/guides/triggers) such runs. | 28 of 80 saved versions of the sheet have no `Log` row nearby. For all 28 the previous logged edit was at least 4 minutes older. A saved version can also be a comment or a format change. | Does not explain these gaps. It can still cause duplicates (M2). |
+| It depends on the person's device, browser or app | Gaps stay with the same people and change when their device changes | Three people have 115 of 148 entries missing. One person's entries changed from nearly always logged to nearly never logged around mid-April 2026. | Best supported, not proven. The exact cause is unknown. |
+
+The design therefore does not depend on the cause: R2 compares the contents of the sheet and needs no signal from the browser.
 
 ### Proposal: compare the sheet, do not rely on single edits
 
@@ -149,8 +160,8 @@ every 5 minutes    --> timer ----------------+      compare -> log -> order -> s
 
 | # | Part | What it does |
 |---|---|---|
-| R1 | [Installable trigger](https://developers.google.com/apps-script/guides/triggers/installable) | Runs on Google's servers under the owner's account after an edit in the sheet, also for people who are not signed in. |
-| R2 | Timer every 5 minutes | Catches anything the trigger missed. The time in the log is then at most about 5 minutes late. |
+| R1 | [Installable trigger](https://developers.google.com/apps-script/guides/triggers/installable) | Reacts within seconds when Google reports an edit. It may miss the same edits as today (M1), so nothing relies on it alone. |
+| R2 | Timer every 5 minutes | Catches everything the trigger missed, whatever the reason. If a cell changes twice between two runs, only the final value is seen. The time in the log is then at most about 5 minutes late. |
 | R3 | App | Calls the same function right after its own write. |
 | R4 | [Script lock](https://developers.google.com/apps-script/reference/lock/lock-service) | Two changes at once are processed one after the other. This only protects the numbering. It never refuses anyone's entry. |
 | R5 | Order | Always recalculated for the whole date from the times. Repeating `a`, or changing between `a` and `a?`, keeps the place. Signing off loses it. |
