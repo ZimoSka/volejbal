@@ -13,7 +13,7 @@
 
   var ui = {
     data: load('volejbal.data'), me: load('volejbal.name') || '', view: 'dates',
-    open: {}, drafts: {}, busy: '', message: '', failed: false, history: null, filter: { player: '', date: '' }
+    open: {}, drafts: {}, busy: '', pending: null, message: '', failed: false, history: null, filter: { player: '', date: '' }
   };
 
   /* ---------- storage and server ---------- */
@@ -47,6 +47,7 @@
     draw();
     call(request).then(function (data) {
       ui.busy = '';
+      ui.pending = null;
       ui.failed = false;
       if (request.action === 'history') {
         ui.history = data.entries;
@@ -58,6 +59,7 @@
       draw();
     }, function (error) {
       ui.busy = '';
+      ui.pending = null;
       ui.failed = true;
       ui.message = T.error(error.message);
       draw();
@@ -134,6 +136,8 @@
   /* ---------- actions ---------- */
 
   function answer(date, key) {
+    if (ui.busy) return;
+    ui.pending = { date: date.key, answer: key };
     var draftKey = 'note:' + date.key;
     var before = mine(date);
     var note = ui.drafts[draftKey];
@@ -270,7 +274,8 @@
           T.time(date.status) ? 'Začiatok ' + T.time(date.status) : date.status)),
       myPlace(me),
       h('div', { 'class': 'answers', role: 'group', 'aria-label': 'Prídeš?' }, ANSWER_KEYS.map(function (key) {
-        var chosen = !!me && me.answer === key;
+        /* The tapped answer is highlighted at once; Google needs a few seconds to save it. */
+        var chosen = ui.pending && ui.pending.date === date.key ? ui.pending.answer === key : !!me && me.answer === key;
         return button(T.ANSWERS[key], 'answer ' + key + (chosen ? ' chosen' : ''), function () { answer(date, key); }, { 'aria-pressed': chosen ? 'true' : 'false' });
       })),
       noteForm(date, me), lists(date), guestForm(date), isAdmin() && admin(date));

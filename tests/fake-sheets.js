@@ -40,6 +40,11 @@ class Range {
   constructor(sheet, r, c, h, w) { Object.assign(this, { sheet, r, c, h, w }); this.each((cell) => cell); }
   each(fn) { const out = []; for (let i = 0; i < this.h; i++) { const row = []; for (let j = 0; j < this.w; j++) row.push(fn(this.sheet.cell(this.r + i, this.c + j), i, j)); out.push(row); } return out; }
   getSheet() { return this.sheet; }
+  getRow() { return this.r; }
+  getNumRows() { return this.h; }
+  /** Merged areas of one column, remembered on their first cell. */
+  getMergedRanges() { const out = []; this.each((c, i, j) => { if (c.merged) out.push(this.sheet.getRange(this.r + i, this.c + j, c.merged, 1)); }); return out; }
+  merge() { this.sheet.cell(this.r, this.c).merged = this.h; return this; }
   getNumColumns() { return this.w; }
   /** The only formula the backend copies is the total: =COUNTIF(..."a*") with an optional + n. */
   read(c, j) {

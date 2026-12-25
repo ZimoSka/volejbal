@@ -36,8 +36,7 @@ function handle(request) {
       var actor = findPerson(synced.grid.people, request.actor).name;
       var noteChange = action.run(ctx, synced.grid, request);
       SpreadsheetApp.flush();
-      synced = syncSheet(ctx, 'appka', actor);
-      if (noteChange) appendLog(ctx, synced.grid, [noteChange], Date.now(), 'appka', actor);
+      synced = syncSheet(ctx, 'appka', actor, synced.state, noteChange);
     }
     return overview(ctx, synced.grid, synced.state);
   });
@@ -53,22 +52,16 @@ var ACTIONS = {
   addDate: { run: addDate, admin: true }
 };
 
-/** The last write wins. Returns a log entry when only the hover note changed, because the cells then look the same. */
+/** The last write wins. Returns the hover note before and after, for the log. */
 function writeAnswer(ctx, grid, request) {
   var person = findPerson(grid.people, request.player);
   var date = findDate(grid, request.date);
   var cell = ctx.sheet.getRange(person.row, date.column);
-  var before = cell.getDisplayValue();
   var hover = parseHover(cell.getNote());
   var written = formatAnswer(request.answer, request.note);
   cell.setValue(written.value);
   cell.setNote(formatHover(hover.number, written.hoverText));
-  if (before !== written.value || hover.text === written.hoverText) return null;
-  return {
-    name: person.name, dateKey: date.key,
-    oldValue: before + (hover.text ? ', ' + hover.text : ''),
-    newValue: written.value + (written.hoverText ? ', ' + written.hoverText : '')
-  };
+  return { name: person.name, dateKey: date.key, value: written.value, oldNote: hover.text, newNote: written.hoverText };
 }
 
 function addGuest(ctx, grid, request) {
@@ -113,9 +106,18 @@ function addDate(ctx, grid, request) {
     column = grid.dates[grid.dates.length - 1].column + 1;
     ctx.sheet.insertColumnAfter(column - 1);
   }
+  var modelColumn = next && model.column >= column ? model.column + 1 : model.column;
+  copyMerges(ctx, grid.totalRow, modelColumn, column);
   ctx.sheet.getRange(1, column).setValue(day);
   ctx.sheet.getRange(STATUS_ROW, column).setValue(cleanText(request.time));
   ctx.sheet.getRange(grid.totalRow, column).setFormulaR1C1(formula);
+}
+
+/** An inserted column does not get the merged cells of its neighbours, for example under the total. */
+function copyMerges(ctx, totalRow, from, to) {
+  ctx.sheet.getRange(1, from, totalRow, 1).getMergedRanges().forEach(function (merged) {
+    if (merged.getNumColumns() === 1) ctx.sheet.getRange(merged.getRow(), to, merged.getNumRows(), 1).merge();
+  });
 }
 
 function readAdmins(ctx) {

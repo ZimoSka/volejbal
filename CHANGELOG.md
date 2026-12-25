@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.7.1 - 2026-12-25
+
+- Verified the backend on the test copy of the sheet and fixed what it showed:
+  - a note at "no" or "rather no" is now part of its log entry;
+  - an added date gets the same merged cells as its neighbours;
+  - fewer calls to Google per write, and the page highlights the tapped answer at once.
+
 ## 0.7.0 - 2026-12-25
 
 - Added the page (T3.1 to T3.6): name picker, nearest and further dates, notes, guests, history, admin actions.

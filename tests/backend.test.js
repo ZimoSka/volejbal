@@ -87,6 +87,7 @@ test('answers and notes from the app', () => {
   assert.deepStrictEqual([w.value('P1', D1), w.note('P1', D1)], ['n', 'práca']);
   assert.strictEqual(d.players[0].note, 'práca');
   w.call({ action: 'answer', actor: 'P1', player: 'P1', date: D1, answer: 'no', note: 'choroba' });
+  assert.deepStrictEqual(w.log().slice(-2)[0], ['n, práca', 'P1', D1, 'a?, prídem 15:30', 'appka', 'P1']);
   assert.deepStrictEqual(w.log().slice(-1)[0], ['n, choroba', 'P1', D1, 'n, práca', 'appka', 'P1']);
 });
 
@@ -113,10 +114,12 @@ test('admin: cancel, restore, new date; others are refused', () => {
   assert.strictEqual(w.date(w.call({ action: 'setStatus', actor: 'Zimo', date: D2, status: 'NEBUDE' }), D2).kind, 'cancelled');
   const back = w.date(w.call({ action: 'setStatus', actor: 'Zimo', date: D2, status: '16:00' }), D2);
   assert.deepStrictEqual([back.kind, back.status, back.players.length], ['game', '16:00', 1]);
+  w.main.getRange(w.total, 6, 2, 1).merge();
   const data = w.call({ action: 'addDate', actor: 'Zimo', day: '2027-01-05', time: '17:00' });
   assert.deepStrictEqual(data.dates.map((d) => d.key), [D1, '2027-01-05', D2]);
   assert.strictEqual(w.date(data, D2).players[0].order, 1);
   assert.strictEqual(w.main.cell(w.total, 6).formula, '=COUNTIF(R2C[0]:R49C[0],"a*")');
+  assert.strictEqual(w.main.cell(w.total, 6).merged, 2);
   assert.throws(() => w.call({ action: 'addDate', actor: 'Zimo', day: D1, time: '17:00' }), /DATE_EXISTS/);
 });
 

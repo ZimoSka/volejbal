@@ -18,18 +18,38 @@ function withLock(job) {
   }
 }
 
-/** source: 'appka' or 'tabuľka'; actor: the name chosen in the app. Call inside withLock. */
-function syncSheet(ctx, source, actor) {
+/**
+ * source: 'appka' or 'tabuľka'; actor: the name chosen in the app. Call inside withLock.
+ * known: the state from a sync earlier in the same run, which saves reading it again.
+ * noteChange: see writeAnswer.
+ */
+function syncSheet(ctx, source, actor, known, noteChange) {
   var grid = readGrid(ctx);
-  var before = readState(ctx);
+  var before = known || readState(ctx);
   var now = Date.now();
   var result = diffStates(before, gridCells(grid), now);
+  addNoteToLog(result.changes, noteChange);
   if (result.changes.length) {
     appendLog(ctx, grid, result.changes, now, source, actor);
     renumber(ctx, grid, result.state, changedDates(ctx, result.changes));
     writeState(ctx, result.state);
   }
   return { grid: grid, state: result.state, changes: result.changes };
+}
+
+/** Hover notes are not part of the compared cells, so an answer's note is added to its log entry here. */
+function addNoteToLog(changes, noteChange) {
+  if (!noteChange) return;
+  var entry = changes.filter(function (change) {
+    return change.name === noteChange.name && change.dateKey === noteChange.dateKey;
+  })[0];
+  if (!entry) {
+    if (noteChange.oldNote === noteChange.newNote) return;
+    entry = { name: noteChange.name, dateKey: noteChange.dateKey, oldValue: noteChange.value, newValue: noteChange.value };
+    changes.push(entry);
+  }
+  if (noteChange.oldNote) entry.oldValue += ', ' + noteChange.oldNote;
+  if (noteChange.newNote) entry.newValue += ', ' + noteChange.newNote;
 }
 
 /** Installable edit trigger. */
@@ -120,7 +140,8 @@ function writeState(ctx, state) {
     });
   });
   var tab = ctx.book.getSheetByName(STATE_TAB);
-  tab.clearContents();
   ensureRows(tab, rows.length);
+  var filled = tab.getLastRow();
+  while (rows.length < filled) rows.push(['', '', '', '']);
   tab.getRange(1, 1, rows.length, 4).setNumberFormat('@').setValues(rows);
 }

@@ -76,3 +76,4 @@ li.me { background: #eaf2fc; }
   .nearest { flex: 1 1 50%; margin-right: 14px; }
   .others { flex: 1 1 50%; }
 }
+button.chosen:disabled { opacity: .85; }
