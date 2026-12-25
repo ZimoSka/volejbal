@@ -1,0 +1,72 @@
+/* Slovak texts and formatting. No page elements here, so tests can load this file on its own. */
+var VolejbalText = (function () {
+  'use strict';
+
+  var ANSWERS = { yes: 'Áno', likely: 'Skôr áno', unlikely: 'Skôr nie', no: 'Nie', undecided: 'Nevie', unclear: '' };
+  var CODES = { 'a': 'Áno', 'a?': 'Skôr áno', 'n?': 'Skôr nie', 'n': 'Nie', '?': 'Nevie' };
+  var DAYS = ['nedeľa', 'pondelok', 'utorok', 'streda', 'štvrtok', 'piatok', 'sobota'];
+  var ERRORS = {
+    GUESTS_FULL: 'Všetky miesta pre hostí sú obsadené.',
+    ADMIN_ONLY: 'Toto môže urobiť iba admin.',
+    DATE_EXISTS: 'Tento termín už v tabuľke je.',
+    NETWORK: 'Nepodarilo sa spojiť s tabuľkou. Skontroluj internet a skús to znova.'
+  };
+
+  function parts(day) {
+    var p = day.split('-');
+    return { year: Number(p[0]), month: Number(p[1]), date: Number(p[2]) };
+  }
+
+  function shortDate(day) {
+    var p = parts(day);
+    return p.date + '.\u00a0' + p.month + '.';
+  }
+
+  function weekday(day) {
+    var p = parts(day);
+    return DAYS[new Date(p.year, p.month - 1, p.date).getDay()];
+  }
+
+  function longDate(day) {
+    var name = weekday(day);
+    return name.charAt(0).toUpperCase() + name.slice(1) + ' ' + shortDate(day);
+  }
+
+  function time(status) {
+    var match = status.match(/^(\d{1,2})[:.](\d{2})/);
+    return match ? match[1] + ':' + match[2] : '';
+  }
+
+  /* 1 hráč, 2 to 4 hráči, 5 and more hráčov */
+  function plural(count, one, few, many) {
+    return count + ' ' + (count === 1 ? one : count > 1 && count < 5 ? few : many);
+  }
+
+  function gameState(total, min) {
+    if (total >= min) return 'Hrá sa';
+    var missing = min - total;
+    return (missing > 1 && missing < 5 ? 'Chýbajú ' : 'Chýba ') + plural(missing, 'hráč', 'hráči', 'hráčov');
+  }
+
+  /* 'a, meškám' becomes 'Áno, meškám'. Anything typed differently is shown as written. */
+  function cell(value) {
+    var match = value.match(/^\s*([an]\??|\?)\s*(?:,\s*(.*))?$/i);
+    if (!match) return value || 'prázdne';
+    return CODES[match[1].toLowerCase()] + (match[2] ? ', ' + match[2] : '');
+  }
+
+  function stamp(milliseconds) {
+    var d = new Date(milliseconds);
+    var minutes = d.getMinutes();
+    return d.getDate() + '. ' + (d.getMonth() + 1) + '. ' + d.getHours() + ':' + (minutes < 10 ? '0' : '') + minutes;
+  }
+
+  function error(code) {
+    return ERRORS[code] || 'Nepodarilo sa to uložiť: ' + code;
+  }
+
+  return {
+    ANSWERS: ANSWERS, shortDate: shortDate, longDate: longDate, time: time, plural: plural,
+    gameState: gameState, cell: cell, stamp: stamp, error: error
+  };
+})();

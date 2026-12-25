@@ -41,9 +41,16 @@ class Range {
   each(fn) { const out = []; for (let i = 0; i < this.h; i++) { const row = []; for (let j = 0; j < this.w; j++) row.push(fn(this.sheet.cell(this.r + i, this.c + j), i, j)); out.push(row); } return out; }
   getSheet() { return this.sheet; }
   getNumColumns() { return this.w; }
-  getValues() { return this.each((c) => c.value); }
+  /** The only formula the backend copies is the total: =COUNTIF(..."a*") with an optional + n. */
+  read(c, j) {
+    const count = /^=COUNTIF\(.*\)(?:\s*\+\s*(\d+))?$/.exec(c.formula);
+    if (!count) return c.value;
+    const column = this.sheet.cells.slice(1).map((row) => row[this.c + j - 1]).filter((x) => x && x !== c && /^a/i.test(x.value));
+    return column.length + Number(count[1] || 0);
+  }
+  getValues() { return this.each((c, i, j) => this.read(c, j)); }
   getValue() { return this.getValues()[0][0]; }
-  getDisplayValues() { return this.each((c) => (c.value instanceof Date || Object.prototype.toString.call(c.value) === '[object Date]' ? isoDay(c.value) : String(c.value))); }
+  getDisplayValues() { return this.each((c, i, j) => { const v = this.read(c, j); return Object.prototype.toString.call(v) === '[object Date]' ? isoDay(v) : String(v); }); }
   getDisplayValue() { return this.getDisplayValues()[0][0]; }
   setValues(rows) { if (rows.length !== this.h || rows[0].length !== this.w) throw new Error('Size mismatch'); this.each((c, i, j) => { c.value = rows[i][j]; }); return this; }
   setValue(v) { this.each((c) => { c.value = /^\d{4}-\d\d-\d\d$/.test(v) ? new Date(v + 'T00:00:00') : v; }); return this; }

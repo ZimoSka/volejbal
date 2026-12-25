@@ -1,0 +1,78 @@
+* { box-sizing: border-box; }
+body { margin: 0; background: #eef1f4; color: #1c2733; font: 17px/1.4 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
+#app { max-width: 1040px; margin: 0 auto; padding: 12px; }
+h1 { font-size: 22px; margin: 0; }
+h2 { font-size: 20px; margin: 0 0 8px; }
+h3 { font-size: 15px; margin: 16px 0 4px; color: #51606f; }
+p { margin: 8px 0; }
+ul { list-style: none; margin: 0; padding: 0; }
+button, input, select { font: inherit; color: inherit; min-height: 44px; border: 1px solid #aab5c0; border-radius: 8px; background: #fff; padding: 6px 12px; }
+button { cursor: pointer; }
+button:disabled { opacity: .55; cursor: default; }
+button:focus, input:focus, select:focus { outline: 3px solid #7fb2f0; outline-offset: 1px; }
+
+header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+header select { max-width: 62%; }
+nav { display: flex; width: 100%; margin-top: 8px; border-bottom: 1px solid #c5ced7; }
+.tab { border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; }
+.tab.active { border-bottom-color: #1f63b5; font-weight: bold; }
+.tab.right { margin-left: auto; color: #1f63b5; }
+
+.messages { min-height: 32px; }
+.messages p { margin: 0 0 8px; }
+.info { color: #51606f; }
+.error { background: #fde8e6; color: #8c1d13; border-radius: 8px; padding: 8px 12px; }
+
+.card { background: #fff; border-radius: 12px; padding: 14px; margin-bottom: 10px; box-shadow: 0 1px 3px rgba(0, 0, 0, .12); }
+.summary { display: flex; align-items: center; }
+.count { font-size: 44px; font-weight: bold; line-height: 1; margin-right: 16px; white-space: nowrap; }
+.count small { font-size: 22px; color: #51606f; font-weight: normal; }
+.good { color: #1d6b34; }
+.low { color: #9a4a00; }
+.place { font-weight: bold; }
+.substitute { color: #9a4a00; }
+
+.answers { display: flex; flex-wrap: wrap; margin: 8px -4px 4px; }
+.answer { flex: 1 1 40%; margin: 4px; min-height: 52px; font-weight: bold; }
+.answer.chosen { color: #fff; }
+.answer.yes.chosen { background: #1d6b34; border-color: #1d6b34; }
+.answer.likely.chosen { background: #3f7d2f; border-color: #3f7d2f; }
+.answer.unlikely.chosen { background: #9a4a00; border-color: #9a4a00; }
+.answer.no.chosen { background: #a32a1f; border-color: #a32a1f; }
+
+.line { display: flex; flex-wrap: wrap; margin: 8px -4px 0; }
+.line > * { margin: 4px; }
+.line input[type=text] { flex: 1 1 150px; min-width: 0; }
+.line select { flex: 1 1 140px; min-width: 0; }
+
+li { display: flex; align-items: baseline; padding: 6px 0; border-top: 1px solid #e6eaee; }
+li.me { background: #eaf2fc; }
+.number { flex: 0 0 34px; color: #51606f; }
+.who { flex: 1 1 auto; min-width: 0; overflow-wrap: break-word; word-wrap: break-word; }
+.who i { color: #51606f; }
+.who small { display: block; color: #51606f; }
+.note { display: block; font-size: 16px; color: #1f4f8a; }
+.link { border: 0; background: none; color: #1f63b5; padding: 0 8px; min-height: 36px; text-decoration: underline; }
+.unnamed { color: #51606f; }
+
+.row { padding: 6px 14px; }
+.rowhead { display: flex; align-items: center; }
+.toggle { flex: 1 1 auto; display: flex; align-items: center; border: 0; background: none; padding: 6px 0; text-align: left; }
+.arrow { width: 22px; }
+.state { margin: 0 10px 0 auto; white-space: nowrap; }
+.quick { font-weight: bold; color: #1d6b34; border-color: #1d6b34; }
+.badge { min-width: 62px; text-align: center; font-weight: bold; }
+.badge.yes, .badge.likely { color: #1d6b34; }
+.badge.no, .badge.unlikely { color: #a32a1f; }
+.cancelled .state, .cancelledtext { color: #a32a1f; font-weight: bold; }
+
+.row .admin, .nearest .admin { border-top: 1px dashed #aab5c0; margin-top: 14px; }
+.danger { color: #a32a1f; border-color: #a32a1f; }
+.when { flex: 0 0 104px; color: #51606f; }
+.history { background: #fff; border-radius: 12px; padding: 14px; }
+
+@media (min-width: 860px) {
+  main:not(.history) { display: flex; align-items: flex-start; }
+  .nearest { flex: 1 1 50%; margin-right: 14px; }
+  .others { flex: 1 1 50%; }
+}
