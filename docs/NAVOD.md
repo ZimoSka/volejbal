@@ -6,7 +6,8 @@ Stránka zapisuje do tej istej tabuľky, ktorú už poznáš. Kto chce, môže �
 
 ## Prvé otvorenie
 
-1. Vyber svoje meno. Mobil si ho zapamätá, heslo netreba.
+1. Prihlás sa účtom Google, alebo si iba vyber svoje meno. Mobil si ťa zapamätá, heslo netreba.
+   Cez Google ťa appka spozná, ak má vlastník tabuľky tvoj e-mail v zozname účtov.
 2. Stránku si môžeš pridať na plochu:
    - Android, Chrome: ponuka ⋮ a **Pridať na plochu**
    - iPhone, Safari: **Zdieľať** a **Pridať na plochu**
@@ -46,9 +47,12 @@ Kto sa kedy prihlásil, odhlásil alebo niečo zmenil.
 
 Záložku vidia iba admini. Ich mená sú v hárku `Admini` v tabuľke, ktorý môže meniť iba vlastník tabuľky.
 
+Pri prvom vstupe sa treba overiť: účtom Google, alebo heslom od vlastníka tabuľky. Zariadenie si to pamätá 180 dní.
+
 - **Uložiť čas a miesto:** miesto vyplň, iba ak sa hrá inde.
 - **Nehrá sa:** telocvičňa nie je k dispozícii. Prihlásení ostanú zapísaní, takže termín sa dá obnoviť.
 - **Pridať mimoriadny termín** alebo **chatu**. Omylom pridaný termín alebo chatu zmaž v tabuľke ako celý stĺpec.
+- **Účty Google** a **Heslá adminov** vidí iba vlastník tabuľky.
 
 ## Ak píšeš priamo do tabuľky
 

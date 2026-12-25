@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.1 - 2026-12-25
+
+- A damaged Google token is refused with a clear message.
+- The user guide describes signing in with Google and the verification of admins.
+
 ## 0.12.0 - 2026-12-25
 
 - Admin actions need a verified device (T8): a password set by the owner, or a Google account.

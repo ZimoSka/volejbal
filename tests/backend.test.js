@@ -286,4 +286,5 @@ test('forged or foreign Google tokens are refused', () => {
   const [head, , signature] = googleToken({ sub: '9', email: 'x@example.com' }).split('.');
   refused([head, googleToken(good).split('.')[1], signature].join('.'));
   refused('nonsense');
+  refused('a.b.c');
 });

@@ -69,8 +69,14 @@ function sameEmail(a, b) {
 function readToken(token) {
   var parts = token.split('.');
   if (!GOOGLE_CLIENT_ID || parts.length !== 3) throw new Error('GOOGLE_FAILED');
-  var header = JSON.parse(decodeText(parts[0]));
-  var content = JSON.parse(decodeText(parts[1]));
+  var header;
+  var content;
+  try {
+    header = JSON.parse(decodeText(parts[0]));
+    content = JSON.parse(decodeText(parts[1]));
+  } catch (error) {
+    throw new Error('GOOGLE_FAILED');
+  }
   var key = header.alg === 'RS256' && googleKey(header.kid);
   var valid = key && hasSignature(parts[0] + '.' + parts[1], parts[2], key) &&
     content.aud === GOOGLE_CLIENT_ID &&
