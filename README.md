@@ -3,7 +3,7 @@
 Mobile sign-up page for a Friday volleyball group, built on top of the Google Sheet the group already uses.
 The sheet stays the only source of attendance data and can still be edited by hand.
 
-**Status:** trial version, connected to a test copy of the sheet: https://zimoska.github.io/volejbal/
+**Status:** in use, connected to the live sheet: https://zimoska.github.io/volejbal/
 
 - [docs/DESIGN.md](docs/DESIGN.md): how the sheet works today and the proposed app
 - [docs/NAVOD.md](docs/NAVOD.md): user guide, in Slovak

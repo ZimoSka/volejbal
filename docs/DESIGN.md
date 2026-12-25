@@ -177,7 +177,7 @@ Timer cost: 288 runs a day at an assumed 3 seconds is about 15 minutes, against 
 ### Start
 
 Existing entries keep their current number as the starting order. Those without one follow in row order.
-Everything is developed in the test copy. The live script is replaced only in T6, after a backup of its source.
+Changes are developed in the test copy first. The live script was replaced in T6, after a backup of its source.
 
 ## 7. Verification
 

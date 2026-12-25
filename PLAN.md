@@ -40,7 +40,7 @@ Approved on 2026-12-25: T1, T2 and T3, with the changes included below. T4 to T7
 | | T9.4 | People without a Google account pick a name as before. |
 | | T9.5 | An admin with a listed account needs no password. |
 
-T1 to T4, T6.3 and T7 are done on the test copy. Next is T5, the trial. The owner sends the link to the testers.
+T1 to T4, T6.1, T6.3 and T7 to T9 are done. The owner ordered the go-live (T6) without waiting for the trial (T5). The page is connected to the live sheet. Left: the sign-up and sign-off check (T6.2) and sharing the link (T6.4), which the owner does.
 
 ## Decisions (2026-12-25)
 
@@ -63,6 +63,7 @@ T1 to T4, T6.3 and T7 are done on the test copy. Next is T5, the trial. The owne
 | Q24 | Remember the device? | Yes. |
 | Q25 | E-mails outside the shared sheet? | Yes, in the script's private storage. |
 | Q26 | Sign in with Google (T9) instead of T8.2? | Yes. |
+| Q32 | Move the live script from the Cloud project "Log for Volej" to "volejbal"? | Yes. The old project is in Testing and refused the owner's consent. |
 | - | Pages | Four topics on separate pages: the nearest Friday with sign-up; names; later dates with one-tap yes or no; admin of dates and places. |
 | - | Nearest Friday | Always shown and always has a column. If there is no game, it says so. |
 | - | Answers | Yes and no are equal and prominent. "Rather yes" and "rather no" are exceptional and must look secondary. |

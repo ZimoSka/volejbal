@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.13.0 - 2026-12-25
+
+- Go-live (T6): the page is connected to the live sheet instead of the test copy.
+- The live script moved from the older Google Cloud project "Log for Volej" to the project "volejbal", which is published (Q32). `setup` ran, and the old `Code.gs` was removed; its backup is on the owner's computer.
+- Checked against the backup: values, formulas, colours, fonts, conditional formatting and all 303 comments are unchanged. `setup` corrected order numbers in the notes of 6 cells (25. 12. and 1. 1.).
+
 ## 0.12.2 - 2026-12-25
 
 - Added a privacy page, which Google requires before the sign-in can be published.
