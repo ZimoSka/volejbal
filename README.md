@@ -6,6 +6,7 @@ The sheet stays the only source of attendance data and can still be edited by ha
 **Status:** trial version, connected to a test copy of the sheet: https://zimoska.github.io/volejbal/
 
 - [docs/DESIGN.md](docs/DESIGN.md): how the sheet works today and the proposed app
+- [docs/NAVOD.md](docs/NAVOD.md): user guide, in Slovak
 - [PLAN.md](PLAN.md): tasks and open questions
 - [CHANGELOG.md](CHANGELOG.md)
 - `apps-script/`: the backend, attached to the sheet. Run `setup` once after installing it.

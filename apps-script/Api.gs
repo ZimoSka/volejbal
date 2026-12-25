@@ -49,7 +49,8 @@ var ACTIONS = {
   addGuest: { run: addGuest },
   removeGuest: { run: removeGuest },
   setStatus: { run: setStatus, admin: true },
-  addDate: { run: addDate, admin: true }
+  addDate: { run: addDate, admin: true },
+  addCottage: { run: addCottage, admin: true }
 };
 
 /** The last write wins. Returns the hover note before and after, for the log. */
@@ -87,6 +88,13 @@ function addDate(ctx, grid, request) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) throw new Error('Invalid date: ' + day);
   if (grid.dates.some(function (date) { return date.day === day; })) throw new Error('DATE_EXISTS');
   insertDate(ctx, grid, day, formatStatus(request.time, request.place));
+}
+
+function addCottage(ctx, grid, request) {
+  var day = String(request.day || '');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || nearestFriday(day) !== day) throw new Error('NOT_FRIDAY');
+  if (grid.dates.some(function (date) { return date.kind === 'cottage' && date.day === day; })) throw new Error('DATE_EXISTS');
+  insertCottage(ctx, grid, day);
 }
 
 function readAdmins(ctx) {
@@ -137,6 +145,7 @@ function describeDate(grid, state, date, notes, usual) {
       since: ((state[slot.name] || {})[date.key] || {}).since || 0
     });
   });
+  if (date.kind === 'cottage') players.forEach(function (player) { player.order = null; });
   guests.sort(function (a, b) { return a.since - b.since; });
   return {
     key: date.key, day: date.day, status: date.status, kind: date.kind,

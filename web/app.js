@@ -194,6 +194,11 @@
     });
   }
 
+  function addCottage() {
+    if (!ui.drafts.cottageDay) return;
+    change('addCottage', { day: ui.drafts.cottageDay }, function () { delete ui.drafts.cottageDay; });
+  }
+
   function chooseName(name) {
     ui.me = name;
     ui.drafts = {};
@@ -282,20 +287,29 @@
     return ui.data.dates.filter(function (date) { return date.key === key; })[0] || nearest();
   }
 
-  function isOpen(date) { return date.kind === 'game' || date.kind === 'other'; }
+  function isOpen(date) { return date.kind !== 'cancelled'; }
 
-  function title(date) { return T.longDate(date.day) + (date.time && isOpen(date) ? ' o ' + date.time : ''); }
+  /* A cottage has no limit, so it shows only the number of people. The sheet's own total may be missing there. */
+  function headcount(date) {
+    if (date.kind !== 'cottage') return date.total + ' / ' + ui.data.max;
+    return T.plural(date.players.concat(date.guests).filter(takesPlace).length, 'človek', 'ľudia', 'ľudí');
+  }
+
+  function title(date) {
+    if (date.kind === 'cottage') return T.night(date.day);
+    return T.longDate(date.day) + (date.time && isOpen(date) ? ' o ' + date.time : '');
+  }
 
   function dateSelect(id, date, onchange) {
     return select({ id: id, 'class': 'dateselect', 'aria-label': 'Termín', onchange: function (e) { onchange(e.target.value); draw(); } },
-      ui.data.dates.map(function (other) { return [other.key, title(other) + (other.kind === 'cottage' ? ' (chata)' : '')]; }), date.key);
+      ui.data.dates.map(function (other) { return [other.key, title(other)]; }), date.key);
   }
 
   /* ---------- page 1: is there a game, how many people, sign up ---------- */
 
   function friday() {
     var date = nearest();
-    return h('main', { 'class': 'card' }, h('h2', {}, title(date)), banner(date), isOpen(date) && signUp(date));
+    return h('main', { 'class': 'card' }, h('h2', {}, title(date)), banner(date), date.kind !== 'cottage' && isOpen(date) && signUp(date));
   }
 
   /* The most visible part of a date: is there a game, and is anything different from usual? */
@@ -305,8 +319,7 @@
     return h('div', {},
       h('div', { 'class': 'banner ' + game.type }, game.icon && h('span', { 'class': 'icon', 'aria-hidden': 'true' }, game.icon),
         h('span', {}, h('b', {}, game.title), game.detail && h('span', { 'class': 'detail' }, game.detail))),
-      changed && h('div', { 'class': 'banner changed' }, h('span', {}, h('b', {}, 'ZMENA'), h('span', { 'class': 'detail' }, changed))),
-      date.kind === 'cottage' && h('p', {}, 'Na chatu sa zatiaľ zapisuj priamo v tabuľke.'));
+      changed && h('div', { 'class': 'banner changed' }, h('span', {}, h('b', {}, 'ZMENA'), h('span', { 'class': 'detail' }, changed))));
   }
 
   function signUp(date) {
@@ -373,17 +386,19 @@
     }
     function rest(answers) {
       return date.players.filter(function (entry) { return answers.indexOf(entry.answer) >= 0; }).map(function (entry) {
-        return person('', entry.name, entry.answer === 'unlikely' && '(skôr nie)', entry.note);
+        var rare = entry.answer === 'unlikely' || entry.answer === 'likely';
+        return person('', entry.name, rare && '(' + T.ANSWERS[entry.answer].toLowerCase() + ')', entry.note);
       });
     }
     var silent = ui.data.names.filter(function (name) {
       return !date.players.some(function (entry) { return entry.name === name; });
     });
-    var unnamed = date.total - going.length - guests.length;
+    var cottage = date.kind === 'cottage';
+    var unnamed = cottage ? 0 : date.total - going.length - guests.length;
     return h('div', { 'class': 'lists' },
-      group('Hráči', going.slice(0, ui.data.max).map(player)),
-      group('Náhradníci', going.slice(ui.data.max).map(player).concat(guests.map(function (guest, index) {
-        return person((going.length + index + 1) + '.', guest.name || 'Hosť bez mena', '(hosť' + (guest.addedBy ? ', zapísané: ' + guest.addedBy : '') + ')', '',
+      cottage ? group('Idú', rest(['yes', 'likely'])) : group('Hráči', going.slice(0, ui.data.max).map(player)),
+      group(cottage ? 'Hostia' : 'Náhradníci', going.slice(ui.data.max).map(player).concat(guests.map(function (guest, index) {
+        return person(cottage ? '' : (going.length + index + 1) + '.', guest.name || 'Hosť bez mena', '(hosť' + (guest.addedBy ? ', zapísané: ' + guest.addedBy : '') + ')', '',
           button('Odhlásiť', 'link', function () { removeGuest(date, guest); }, { 'aria-label': 'Odhlásiť hosťa ' + guest.name }));
       }))),
       unnamed > 0 && h('p', { 'class': 'unnamed' }, 'V tabuľke je započítaných ešte +' + unnamed + ' bez mena.'),
@@ -411,8 +426,8 @@
     var rare = me && MAIN_ANSWERS.indexOf(me.answer) < 0 ? T.ANSWERS[me.answer] || me.note : '';
     return h('div', { 'class': 'card row' },
       h('button', { type: 'button', 'class': 'rowdate', 'aria-label': T.longDate(date.day) + ', kto hrá', onclick: function () { ui.who = date.key; go('kto'); } },
-        h('b', {}, T.longDate(date.day)),
-        h('span', { 'class': 'text-' + game.type }, isOpen(date) ? date.total + ' / ' + ui.data.max : game.title, rare && ' · ' + rare),
+        h('b', {}, date.kind === 'cottage' ? T.night(date.day) : T.longDate(date.day)),
+        h('span', { 'class': 'text-' + game.type }, isOpen(date) ? headcount(date) : game.title, rare && ' · ' + rare),
         T.changes(date) && h('span', { 'class': 'rowchange' }, T.changes(date))),
       isOpen(date) && MAIN_ANSWERS.map(function (key) { return answerButton(date, key); }));
   }
@@ -424,7 +439,7 @@
     return h('main', {},
       h('section', { 'class': 'card' }, h('h2', {}, 'Termín a miesto'),
         dateSelect('managed', date, function (key) { ui.managed = key; }), banner(date), date.kind !== 'cottage' && terms(date)),
-      newDate());
+      newDate(), newCottage());
   }
 
   function terms(date) {
@@ -445,6 +460,14 @@
       h('form', { 'class': 'line', onsubmit: function (e) { e.preventDefault(); addDate(); } },
         field('newDay', '', { type: 'date', 'aria-label': 'Dátum' }), field('newTime', '15:00', { type: 'time', 'aria-label': 'Čas' }),
         h('button', { type: 'submit', disabled: !!ui.busy }, 'Pridať')));
+  }
+
+  function newCottage() {
+    return h('section', { 'class': 'card' }, h('h2', {}, 'Pridať chatu'),
+      h('p', {}, 'Vyber piatok. Pribudnú dva stĺpce: noc piatok/sobota a noc sobota/nedeľa.'),
+      h('form', { 'class': 'line', onsubmit: function (e) { e.preventDefault(); addCottage(); } },
+        field('cottageDay', '', { type: 'date', 'aria-label': 'Piatok chaty' }),
+        h('button', { type: 'submit', disabled: !!ui.busy }, 'Pridať chatu')));
   }
 
   /* ---------- history ---------- */

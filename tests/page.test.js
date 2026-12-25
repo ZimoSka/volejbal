@@ -118,3 +118,17 @@ test('an unreachable backend is reported in words', options, async (t) => {
   await click('Nie');
   assert.match(await text('.messages'), /Nepodarilo sa spojiť s tabuľkou/);
 });
+
+test('cottage: an admin adds it, everyone answers for each night', options, async (t) => {
+  const { page, as, click, text } = await open(t, createWorld(SAMPLE));
+  await as('Zimo');
+  await click('Admin', 'nav');
+  await page.fill('#cottageDay', '2027-01-08');
+  await click('Pridať chatu');
+  await click('Ďalšie', 'nav');
+  assert.match(await text('.row >> nth=1'), /Chata: noc piatok\/sobota 8\.\s1\.\s+0 ľudí/);
+  await click('Áno', '.row >> nth=2');
+  assert.match(await text('.row >> nth=2'), /noc sobota\/nedeľa 9\.\s1\.\s+1 človek/);
+  await page.locator('.rowdate >> nth=2').click();
+  assert.match(await text('.lists'), /Idú\s+Zimo/);
+});

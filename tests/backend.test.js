@@ -187,3 +187,14 @@ test('the repair ignores extra dates that somebody deleted earlier', () => {
   w.timer();
   assert.deepStrictEqual(w.get().dates.map((d) => d.key), [D1, D2]);
 });
+
+test('cottage: two nights, no order, right total, the game stays', () => {
+  const w = world();
+  const add = (day) => w.call({ action: 'addCottage', actor: 'Zimo', day });
+  assert.throws(() => add('2027-01-09'), /NOT_FRIDAY/);
+  assert.deepStrictEqual(add(D2).dates.map((d) => [d.key, d.kind]), [[D1, 'game'], [D2, 'game'], [D2 + '#2', 'cottage'], ['2027-01-09', 'cottage']]);
+  assert.throws(() => add(D2), /DATE_EXISTS/);
+  const data = w.call({ action: 'answer', actor: 'P1', player: 'P1', date: '2027-01-09', answer: 'yes' });
+  const night = w.date(data, '2027-01-09');
+  assert.deepStrictEqual([night.total, night.players[0].order, w.date(data, D2).total], [1, null, 0]);
+});

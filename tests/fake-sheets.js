@@ -50,7 +50,7 @@ class Range {
   read(c, j) {
     const count = /^=COUNTIF\(.*\)(?:\s*\+\s*(\d+))?$/.exec(c.formula);
     if (!count) return c.value;
-    const column = this.sheet.cells.slice(1).map((row) => row[this.c + j - 1]).filter((x) => x && x !== c && /^a/i.test(x.value));
+    const column = this.sheet.cells.slice(/R5C/.test(c.formula) ? 4 : 1).map((row) => row[this.c + j - 1]).filter((x) => x && x !== c && /^a/i.test(x.value));
     return column.length + Number(count[1] || 0);
   }
   getValues() { return this.each((c, i, j) => this.read(c, j)); }

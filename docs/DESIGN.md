@@ -65,15 +65,7 @@ One topic per page, because most people look on a phone:
 - Above 12: the extra people are listed as "Náhradníci".
 - A person who signs up in 13th place or later is told at once: "Si náhradník č. N".
 
-An `AGO` date is shown as its own card, "Chata", next to the game on the same day:
-
-```
-| Chata  19. 6. - 21. 6.          |
-| Noc piatok/sobota    Ide 14     |
-|            [ Idem ] [ Nejdem ]  |
-| Noc sobota/nedeľa    Ide 11     |
-|            [ Idem ] [ Nejdem ]  |
-```
+A cottage (`AGO`) column is one night. It is listed on "Ďalšie" with its own yes and no.
 
 ## 4. Rules
 
@@ -95,7 +87,7 @@ An `AGO` date is shown as its own card, "Chata", next to the game on the same da
 | Log | See section 6. |
 | Cancelled date | An admin action writes `NEBUDE` to row 4. Existing sign-ups stay in place, so restoring the date brings them back. |
 | `Nezapisany FICO` | Does not take one of the 12 places, because his attendance cannot be predicted. The 13th person signed up is the first substitute. The app leaves that row alone. |
-| Cottage (`AGO`) | Two adjacent columns, one per night: Friday to Saturday and Saturday to Sunday. The app writes `a` or `n` into each column, so one night or both can be chosen. Each night has its own headcount. No limit of 12, no minimum and no substitutes. A lone `AGO` column, as in 2026, is shown as a single choice. |
+| Cottage (`AGO`) | An admin adds it for a Friday: two columns, Friday to Saturday and Saturday to Sunday, next to the game. Each night has its own headcount, counted by the app from the names. No limit of 12, no minimum, no order and no substitutes. The total formula of these columns skips row 4, where `AGO` itself would count as a person. |
 | Admins | People who look after the gym and attendance. They need no Google account: the admin actions run through the app like everything else. Their names are listed in the `app` tab, starting with the owner, who can add others there. |
 | Fewer than 8 | The app only shows a warning. An admin decides. |
 | Another gym or time | An admin sets both in one step. Row 4 then holds the time and the place, `17:00 Karlovka`. The time stays first, because the total also counts cells of row 4 that start with "a". The usual time is the most frequent one in row 4. |

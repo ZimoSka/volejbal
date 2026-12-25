@@ -8,6 +8,7 @@ var VolejbalText = (function () {
   var ERRORS = {
     GUESTS_FULL: 'Všetky miesta pre hostí sú obsadené.',
     ADMIN_ONLY: 'Toto môže urobiť iba admin.',
+    NOT_FRIDAY: 'Chata sa začína v piatok. Vyber piatkový dátum.',
     DATE_EXISTS: 'Tento termín už v tabuľke je.',
     NETWORK: 'Nepodarilo sa spojiť s tabuľkou. Skontroluj internet a skús to znova.'
   };
@@ -37,13 +38,20 @@ var VolejbalText = (function () {
     return count + ' ' + (count === 1 ? one : count > 1 && count < 5 ? few : many);
   }
 
+  /* A cottage column is one night: 'Chata: noc piatok/sobota 1. 1.' */
+  function night(day) {
+    var p = parts(day);
+    var next = DAYS[(new Date(p.year, p.month - 1, p.date).getDay() + 1) % 7];
+    return 'Chata: noc ' + weekday(day) + '/' + next + ' ' + shortDate(day);
+  }
+
   /* What a visitor needs to see first: {type, icon, title, detail}. The type is also the colour. */
   function gameState(date, min) {
     if (date.kind === 'cancelled') {
       var reason = date.status.toUpperCase() === 'NEBUDE' ? '' : ' (' + date.status + ')';
       return { type: 'off', icon: '✕', title: 'NEHRÁ SA', detail: 'Telocvičňa nie je k dispozícii' + reason };
     }
-    if (date.kind === 'cottage') return { type: 'other', icon: '', title: 'CHATA', detail: '' };
+    if (date.kind === 'cottage') return { type: 'other', icon: '', title: 'CHATA', detail: 'Prihlasuje sa na každú noc zvlášť' };
     if (date.total >= min) return { type: 'on', icon: '✓', title: 'HRÁ SA', detail: 'Telocvičňa je k dispozícii a hráčov je dosť' };
     var missing = min - date.total;
     return {
@@ -77,7 +85,7 @@ var VolejbalText = (function () {
   }
 
   return {
-    ANSWERS: ANSWERS, shortDate: shortDate, longDate: longDate, plural: plural,
+    ANSWERS: ANSWERS, shortDate: shortDate, longDate: longDate, night: night, plural: plural,
     gameState: gameState, changes: changes, cell: cell, stamp: stamp, error: error
   };
 })();

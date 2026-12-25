@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.11.0 - 2026-12-25
+
+- Cottage weekends (T7): an admin adds two nights, everyone answers for each night.
+- Added a short user guide in Slovak, docs/NAVOD.md (T6.3).
+
 ## 0.10.2 - 2026-12-25
 
 - The repair of broken dates also ignores extra dates that were deleted earlier.

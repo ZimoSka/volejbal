@@ -53,6 +53,13 @@ function markFixes(changes, fixes) {
   });
 }
 
+/** A cottage weekend: one column per night, Friday to Saturday and Saturday to Sunday. */
+function insertCottage(ctx, grid, friday) {
+  insertDate(ctx, grid, friday, 'AGO');
+  SpreadsheetApp.flush();
+  insertDate(ctx, readGrid(ctx), addDays(friday, 1), 'AGO');
+}
+
 /** Inserts a column in date order. Google keeps the "previous + 7" formulas pointing at the same dates. */
 function insertDate(ctx, grid, day, status) {
   var model = grid.dates.filter(function (date) {
@@ -71,6 +78,8 @@ function insertDate(ctx, grid, day, status) {
   copyMerges(ctx, grid.totalRow, next && model.column >= column ? model.column + 1 : model.column, column);
   ctx.sheet.getRange(1, column).setValue(day);
   ctx.sheet.getRange(STATUS_ROW, column).setValue(status);
+  // The usual total also covers the time row, where AGO starts with "a" and would count as a person.
+  if (dateKind(status) === 'cottage') formula = '=COUNTIF(R' + FIRST_PERSON_ROW + 'C[0]:R[-1]C[0],"a*")';
   ctx.sheet.getRange(grid.totalRow, column).setFormulaR1C1(formula);
 }
 
