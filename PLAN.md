@@ -40,7 +40,7 @@ Approved on 2026-12-25: T1, T2 and T3, with the changes included below. T4 to T7
 | | T9.4 | People without a Google account pick a name as before. |
 | | T9.5 | An admin with a listed account needs no password. |
 
-T1 to T4, T6.1, T6.3 and T7 to T9 are done. The owner ordered the go-live (T6) without waiting for the trial (T5). The page is connected to the live sheet. Left: the sign-up and sign-off check (T6.2) and sharing the link (T6.4), which the owner does.
+T1 to T4, T6.1, T6.3 and T7 to T9 are done. The owner ordered the go-live (T6) without waiting for the trial (T5). The page is connected to the live sheet. One sign-up and one sign-off were checked there (T6.2). Left: sharing the link (T6.4), which the owner does.
 
 ## Decisions (2026-12-25)
 

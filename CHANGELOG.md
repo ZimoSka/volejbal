@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.13.1 - 2026-12-25
+
+- Go-live check passed (T6.2): one sign-up and one sign-off as Zimo on 12. 3. 2027, then the cell was emptied by hand. Log rows 1910 to 1912 come from this check. The manual change was logged once. Nothing else differs from the backup apart from the 6 order numbers listed in 0.13.0.
+
 ## 0.13.0 - 2026-12-25
 
 - Go-live (T6): the page is connected to the live sheet instead of the test copy.
