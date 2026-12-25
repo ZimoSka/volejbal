@@ -29,7 +29,7 @@ function world({ fill } = {}) {
     value: (name, date) => main.cell(row(name), COL[date]).value,
     timer: () => context.syncFromSheet(),
     edited: () => context.onSheetEdited({ range: main.getRange(1, 1) }),
-    log: () => sheets[1].cells.slice(1).map((r) => r.slice(2, 8).map((c) => c.value)),
+    log: () => sheets[1].cells.slice(1).map((r) => [2, 3, 4, 5, 6, 1].map((i) => (r[i] || { value: '' }).value)),
     /** Zimo's device is signed in, everybody else's only when the test sends a key. */
     call(request) { clock.now += 60000; if (request.actor === 'Zimo' && request.key === undefined) request = { ...request, key: context.issueKey('Zimo') }; const r = JSON.parse(context.doPost({ postData: { contents: JSON.stringify(request) } }).text); if (!r.ok) throw new Error(r.error); return r.data; },
     get: () => JSON.parse(context.doGet().text).data,
@@ -99,6 +99,19 @@ test('log tells the app from the sheet, also when both change before one run', (
   assert.deepStrictEqual(w.log(), [['n', 'P2', D1, '', 'tabuľka', ''], ['a', 'P1', D1, '', 'appka', 'Zimo']]);
   const h = w.call({ action: 'history', player: 'P1' }).entries;
   assert.deepStrictEqual(h.map((e) => [e.name, e.newValue, e.actor]), [['P1', 'a', 'Zimo']]);
+});
+
+test('history goes by time, however the log is sorted, and shows no e-mail', () => {
+  const w = world();
+  const log = w.sheets[1];
+  log.getRange(2, 1, 1, 5).setValues([[new Date(2025, 0, 16, 12), 'owner@example.com', 'a', 'P9', '2025-01-17']]);
+  w.call({ action: 'answer', actor: 'P1', player: 'P1', date: D1, answer: 'yes' });
+  w.type('P2', D1, 'n'); w.timer();
+  const expected = [['P2', 'tabuľka', ''], ['P1', 'appka', 'P1'], ['P9', '', '']];
+  const history = () => w.call({ action: 'history' }).entries.map((e) => [e.name, e.source, e.actor]);
+  assert.deepStrictEqual(history(), expected);
+  log.cells = [log.cells[0], ...log.cells.slice(1).reverse()];
+  assert.deepStrictEqual(history(), expected);
 });
 
 test('last write wins', () => {

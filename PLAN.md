@@ -39,6 +39,10 @@ Approved on 2026-12-25: T1, T2 and T3, with the changes included below. T4 to T7
 | | T9.3 | A private table of accounts, edited by the owner on the Admin page. |
 | | T9.4 | People without a Google account pick a name as before. |
 | | T9.5 | An admin with a listed account needs no password. |
+| **T10 Repair of the log** (approved, Q35 and Q36) | T10.1 | Back up `Log` and return the added values to their rows. Sorting with a filter on columns A to E had separated 10 rows. |
+| | T10.2 | Extend the filter to all columns. |
+| | T10.3 | History on the page goes by time, not by the order of rows. |
+| | T10.4 | The name from the app goes into `User`; `Kto zapísal` is removed. |
 
 T1 to T4, T6.1, T6.3 and T7 to T9 are done. The owner ordered the go-live (T6) without waiting for the trial (T5). The page is connected to the live sheet. One sign-up and one sign-off were checked there (T6.2). Left: sharing the link (T6.4), which the owner does.
 

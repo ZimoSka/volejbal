@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.14.0 - 2026-12-25
+
+- The log writes the name chosen in the app into `User`. The column `Kto zapísal` is gone (T10.4, Q36).
+- The page's history goes by time, not by the order of rows, so sorting the `Log` tab does not disturb it (T10.3). It never shows the e-mail addresses in old rows.
+
 ## 0.13.3 - 2026-12-25
 
 - Fixed: on a Friday the page offered the finished game until midnight. A date now disappears one hour after its start and the next Friday takes over. A changed time counts; a cancelled date counts from the usual time.

@@ -4,7 +4,7 @@
  * who changed the sheet, how, or whether Google reported the edit at all.
  */
 
-var LOG_COLUMNS = ['Pôvodná hodnota', 'Odkiaľ', 'Kto zapísal'];
+var LOG_COLUMNS = ['Pôvodná hodnota', 'Odkiaľ'];
 
 /** Runs one job at a time. It queues work, it never refuses an entry because of someone else's. */
 function withLock(job) {
@@ -127,13 +127,13 @@ function orderFor(grid, state, dateKey) {
   return buildOrder(entries);
 }
 
-/** Columns A to E keep the meaning they had in the original script. */
+/** Columns A to E keep the meaning they had in the original script. "User" is the name chosen in the app; for an edit in the sheet it stays empty. */
 function appendLog(ctx, grid, changes, now, source, actor) {
   var log = ctx.book.getSheetByName(LOG_TAB);
   ensureRows(log, log.getLastRow() + changes.length);
   var time = new Date(now);
   var rows = changes.map(function (change) {
-    return [time, '', change.newValue, change.name, change.dateKey.slice(0, 10), change.oldValue, change.source || source, change.source ? '' : actor || ''];
+    return [time, change.source ? '' : actor || '', change.newValue, change.name, change.dateKey.slice(0, 10), change.oldValue, change.source || source];
   });
   log.getRange(log.getLastRow() + 1, 1, rows.length, rows[0].length).setValues(rows);
 }

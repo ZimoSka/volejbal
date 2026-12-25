@@ -183,25 +183,30 @@ function hiddenRows(ctx, grid) {
   return hidden;
 }
 
-/** Newest first. Optional filters: player, date. */
+/** Newest first by time, because people sort the tab as they like. Optional filters: player, date. */
 function readHistory(ctx, request) {
   var log = ctx.book.getSheetByName(LOG_TAB);
   var last = log.getLastRow();
   if (last < 2) return { entries: [] };
-  var range = log.getRange(2, 1, last - 1, 8);
+  var range = log.getRange(2, 1, last - 1, 7);
   var rows = range.getValues();
   // Google turns a logged "15:00" into a time, so texts are taken as they are shown.
   var shown = range.getDisplayValues();
+  var order = rows.map(function (row, i) { return i; }).filter(function (i) { return rows[i][0] instanceof Date; })
+    .sort(function (a, b) { return rows[b][0].getTime() - rows[a][0].getTime() || b - a; });
   var entries = [];
-  for (var i = rows.length - 1; i >= 0 && entries.length < HISTORY_LIMIT; i--) {
+  for (var n = 0; n < order.length && entries.length < HISTORY_LIMIT; n++) {
+    var i = order[n];
     var row = rows[i];
     var day = row[4] instanceof Date ? Utilities.formatDate(row[4], ctx.zone, 'yyyy-MM-dd') : String(row[4]);
     if (request.player && row[3] !== request.player) continue;
     if (request.date && day !== request.date) continue;
-    if (!(row[0] instanceof Date) || row[3] === TOTAL_LABEL) continue;
+    if (row[3] === TOTAL_LABEL) continue;
     entries.push({
       time: row[0].getTime(), name: String(row[3]), day: day,
-      oldValue: shown[i][5], newValue: shown[i][2], source: shown[i][6], actor: shown[i][7]
+      oldValue: shown[i][5], newValue: shown[i][2], source: shown[i][6],
+      // Rows of the original script have no source, and their "User" is an e-mail address, which stays out of the app.
+      actor: shown[i][6] ? shown[i][1] : ''
     });
   }
   return { entries: entries };

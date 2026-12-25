@@ -169,11 +169,11 @@ Timer cost: 288 runs a day at an assumed 3 seconds is about 15 minutes, against 
 
 ### Log
 
-`Log` stays and keeps its five columns. Three are added: old value, source (app, sheet or automatic repair) and who made the change.
+`Log` stays and keeps its five columns. Two are added: old value and source (app, sheet or automatic repair). The tab's filter must cover all seven columns, otherwise sorting tears the rows apart.
 
-- For an entry from the app, "who" is the name chosen in the app.
-- For an entry in the sheet, Google does not reliably reveal the person. The log shows whose row changed, when, and from what to what.
-- The app gets a "História" screen with the newest changes first and a filter by date and player.
+- For an entry from the app, `User` is the name chosen in the app. In rows of the original script it is an e-mail address, which the app never shows.
+- For an entry in the sheet, Google does not reliably reveal the person, so `User` stays empty. The log shows whose row changed, when, and from what to what.
+- The app gets a "História" screen with the newest changes first, by time and not by the order of rows, and a filter by date and player.
 
 ### Start
 
