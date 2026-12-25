@@ -34,7 +34,7 @@ Approved on 2026-12-25: T1, T2 and T3, with the changes included below. T4 to T7
 | | T8.3 | Other admins enter a password. Several wrong attempts lock the entry for a while. |
 | | T8.4 | The owner sets and cancels passwords on the Admin page. Only a salted hash is stored, in the script's private properties, never in the sheet or the repository. |
 | | T8.5 | Tests, deployment to the test copy, check on a phone. |
-| **T9 Sign in with Google** (approved, before T6) | T9.1 | A free Google Cloud project in the owner's account. Waits for the owner's answer about the public contact e-mail (Q27). |
+| **T9 Sign in with Google** (approved, before T6) | T9.1 | A free Google Cloud project in the owner's account. Its sign-in screen shows the owner's e-mail as the contact (Q27, agreed). |
 | | T9.2 | A sign-in button next to the list of names. |
 | | T9.3 | A private table of accounts, edited by the owner on the Admin page. |
 | | T9.4 | People without a Google account pick a name as before. |

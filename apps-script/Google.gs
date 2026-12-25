@@ -5,7 +5,7 @@
  */
 
 /** Public by design; the page uses the same one (web/config.js). */
-var GOOGLE_CLIENT_ID = '';
+var GOOGLE_CLIENT_ID = '437074604172-hb6fgoilcqcjs047q5mcpjcbtij4ui0e.apps.googleusercontent.com';
 var GOOGLE_KEYS_URL = 'https://www.googleapis.com/oauth2/v3/certs';
 
 /** Returns {name, key}, or an empty name when the account is not in the table. */

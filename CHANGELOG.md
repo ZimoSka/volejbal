@@ -3,7 +3,7 @@
 ## 0.12.0 - 2026-12-25
 
 - Admin actions need a verified device (T8): a password set by the owner, or a Google account.
-- Sign in with Google (T9): a listed account gives the name, so there is nothing to pick. Not active until the Google project exists.
+- Sign in with Google (T9): a listed account gives the name, so there is nothing to pick.
 - The script asks for two more permissions: the e-mail of its owner and access to Google's public keys.
 
 ## 0.11.3 - 2026-12-25
