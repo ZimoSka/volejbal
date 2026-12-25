@@ -15,12 +15,13 @@ const googleScript = (claims) => `window.google = { accounts: { id: {
   renderButton(box) { const b = document.createElement('button'); b.textContent = 'Google'; b.onclick = () => this.o.callback({ credential: '${googleToken(claims)}' }); box.appendChild(b); }
 } } };`;
 
-async function open(t, world, viewport = { width: 375, height: 740 }, claims = { sub: '1', email: 'owner@example.com' }) {
+async function open(t, world, viewport = { width: 375, height: 740 }, claims = { sub: '1', email: 'owner@example.com' }, now = '2026-12-28T09:00:00') {
   const server = createServer(world);
   await new Promise((resolve) => server.listen(0, resolve));
   const browser = await playwright.chromium.launch();
   const context = await browser.newContext({ viewport });
   const page = await context.newPage();
+  await page.clock.setFixedTime(new Date(now));
   const errors = [];
   await page.route('https://accounts.google.com/**', (route) => route.fulfill({ contentType: 'text/javascript', body: googleScript(claims) }));
   page.on('pageerror', (e) => errors.push(e.message));
@@ -58,6 +59,18 @@ test('page 1: pick a name, answer, add a note; the name is remembered', options,
   await idle();
   assert.strictEqual(await page.inputValue('#me'), 'Zimo');
   assert.deepStrictEqual(errors, []);
+});
+
+test('page 1: remembered data does not bring back a finished game', options, async (t) => {
+  const { page, as, text, idle } = await open(t, createWorld(SAMPLE));
+  await as('Zimo');
+  await page.route('**/*', (route) => route.request().method() === 'POST' ? route.abort() : route.fallback());
+  await page.clock.setFixedTime(new Date('2027-01-01T15:59:00'));
+  await page.reload(); await idle();
+  assert.match(await text('main'), /Piatok 1\.\s1\./);
+  await page.clock.setFixedTime(new Date('2027-01-01T16:00:00'));
+  await page.reload(); await idle();
+  assert.match(await text('main'), /Piatok 8\.\s1\./);
 });
 
 test('page 2: who plays, who does not, guests after all players', options, async (t) => {

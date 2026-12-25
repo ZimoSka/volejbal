@@ -160,6 +160,25 @@ test('a missing nearest Friday is added once, with the usual time, and logged as
   assert.deepStrictEqual(w.log().slice(1), [['15:00', 'Termín', D1, '', 'automaticky', '']]);
 });
 
+test('one hour after the start the next Friday takes over', () => {
+  const w = world();
+  const at = (time) => { w.clock.now = new Date('2026-12-25T' + time).getTime(); const d = w.get(); return [d.friday, d.dates[0].key]; };
+  const D0 = '2026-12-25';
+  assert.deepStrictEqual(at('15:59:59'), [D0, D0]);
+  assert.deepStrictEqual(at('16:00:00'), [D1, D1]);
+  for (const [status, before, after] of [['17:30 Karlovka', '18:29:00', '18:30:00'], ['9:00', '09:59:00', '10:00:00'], ['NEBUDE', '15:59:00', '16:00:00']]) {
+    w.main.cell(4, 4).value = status;
+    assert.deepStrictEqual(at(before), [D0, D0], status);
+    assert.deepStrictEqual(at(after), [D1, D1], status);
+  }
+  w.main.cell(4, 4).value = 'AGO';
+  w.main.cells.forEach((r) => r.splice(COL[D1] - 1, 1));
+  w.clock.now = new Date('2026-12-25T19:10:00').getTime();
+  w.timer(); w.timer();
+  assert.deepStrictEqual(w.get().dates.map((d) => [d.key, d.kind]), [[D0, 'cottage'], [D1, 'game'], [D2, 'game']]);
+  assert.strictEqual(w.get().friday, D1);
+});
+
 test('dates broken by a deleted column are repaired without losing anyone', () => {
   const w = world();
   w.type('P1', D2, 'a'); w.timer();

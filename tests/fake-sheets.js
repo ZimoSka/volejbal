@@ -109,7 +109,7 @@ function loadBackend(sheets, clock) {
     Utilities: {
       DigestAlgorithm: { SHA_256: 'sha256' }, computeDigest: (name, text) => [...new Int8Array(crypto.createHash(name).update(text).digest())],
       base64DecodeWebSafe: (text) => [...new Int8Array(Buffer.from(text, 'base64url'))], newBlob: (bytes) => ({ getDataAsString: () => Buffer.from(bytes).toString('utf8') }),
-      formatDate: (d) => isoDay(d), getUuid: () => crypto.randomUUID(), Charset: { UTF_8: 'utf8' },
+      formatDate: (d) => isoDay(d), parseDate: (text) => new Date(text.replace(/ (\d):/, ' 0$1:').replace(' ', 'T')), getUuid: () => crypto.randomUUID(), Charset: { UTF_8: 'utf8' },
       computeHmacSha256Signature: (text, key) => crypto.createHmac('sha256', key).update(text).digest(),
       base64EncodeWebSafe: (bytes) => bytes.toString('base64url')
     }

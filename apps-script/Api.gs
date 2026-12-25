@@ -115,19 +115,21 @@ function readAdmins(ctx) {
 function overview(ctx, grid, state) {
   var hidden = hiddenRows(ctx, grid);
   var from = today(ctx);
-  var dates = grid.dates.filter(function (date) { return date.day >= from; }).slice(0, UPCOMING_LIMIT);
+  var usual = gridTime(grid);
+  var dates = grid.dates.filter(function (date) {
+    return date.day >= from && (date.kind === 'cottage' || Date.now() < endOf(ctx, date, usual));
+  }).slice(0, UPCOMING_LIMIT);
   var active = grid.people.filter(function (person) { return !hidden[person.row]; });
   var notes = readNotes(ctx, grid, dates);
-  var usual = usualTime(grid.dates.map(function (date) { return date.status; }));
   return {
     min: MIN_PLAYERS, max: MAX_PLAYERS,
     names: active.map(function (person) { return person.name; }),
-    admins: readAdmins(ctx), friday: nearestFriday(from),
-    dates: dates.map(function (date) { return describeDate(grid, state, date, notes, usual); })
+    admins: readAdmins(ctx), friday: currentFriday(ctx, grid),
+    dates: dates.map(function (date) { return describeDate(ctx, grid, state, date, notes, usual); })
   };
 }
 
-function describeDate(grid, state, date, notes, usual) {
+function describeDate(ctx, grid, state, date, notes, usual) {
   var when = parseStatus(date.status);
   var numbers = orderFor(grid, state, date.key);
   var players = [];
@@ -155,6 +157,7 @@ function describeDate(grid, state, date, notes, usual) {
   return {
     key: date.key, day: date.day, status: date.status, kind: date.kind,
     time: when.time, place: when.place, timeChanged: !!when.time && when.time !== usual,
+    until: endOf(ctx, date, usual),
     total: Number(grid.shown[grid.totalRow - 1][date.column - 1]) || 0,
     players: players, guests: guests
   };

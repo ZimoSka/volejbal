@@ -53,6 +53,7 @@ One topic per page, because most people look on a phone:
 
 - First visit: pick your name from the list of visible player rows. The phone remembers it. No password.
 - The first page always shows the nearest Friday, also when nobody plays that day.
+- One hour after its start a date disappears from the page and the next Friday takes over. A date marked as not playing counts from the usual time. A cottage night stays until midnight.
 - Every date has one large state, told apart by colour, icon and text:
 
 | State | When | Who decides |
@@ -92,7 +93,7 @@ A cottage (`AGO`) column is one night. It is listed on "Ďalšie" with its own y
 | Fewer than 8 | The app only shows a warning. An admin decides. |
 | Another gym or time | An admin sets both in one step. Row 4 then holds the time and the place, `17:00 Karlovka`. The time stays first, because the total also counts cells of row 4 that start with "a". The usual time is the most frequent one in row 4. |
 | `NEBUDE v MD` | The game is on, but not in the usual gym (MD = Mlynská Dolina). Shown as another gym, place not known. |
-| Missing Friday | If the nearest Friday (today included) has no column, the backend inserts it with the usual time. An admin then marks it as not playing if needed. |
+| Missing Friday | If the nearest Friday (today included, until one hour after the start) has no column, the backend inserts it with the usual time. An admin then marks it as not playing if needed. |
 | Broken dates | Deleting a column turns all later dates into `#REF!`. The backend writes the right date into the first broken cell and the rest recover. |
 | Adding a date | Weekly Fridays already exist. "Add date" is for extra days: it inserts a column in date order, and must keep the `previous + 7` date formulas correct. |
 

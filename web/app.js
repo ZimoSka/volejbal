@@ -328,6 +328,7 @@
     if (!ui.data) {
       content = [h('header', {}, h('h1', {}, 'Volejbal')), messages()];
     } else {
+      dropFinished();
       if (ui.data.names.indexOf(ui.me) < 0) ui.me = '';
       content = ui.me ? [header(), tabs(), messages(), currentPage().draw()] : [h('header', {}, h('h1', {}, 'Volejbal')), messages(), welcome()];
     }
@@ -377,8 +378,15 @@
 
   /* The nearest Friday, also when nobody plays. The backend makes sure it exists. */
   function nearest() {
-    var fridays = ui.data.dates.filter(function (date) { return date.day === ui.data.friday; });
-    return fridays.filter(function (date) { return date.kind !== 'cottage'; })[0] || fridays[0] || ui.data.dates[0];
+    return ui.data.dates.filter(function (date) {
+      return date.kind !== 'cottage' && new Date(date.day + 'T00:00:00Z').getUTCDay() === 5;
+    })[0] || ui.data.dates[0];
+  }
+
+  /* Remembered data may be older than the last game, so a finished date is left out before the server replies. */
+  function dropFinished() {
+    var left = ui.data.dates.filter(function (date) { return !date.until || Date.now() < date.until; });
+    if (left.length) ui.data.dates = left;
   }
 
   function pick(key) {

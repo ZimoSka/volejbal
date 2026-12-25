@@ -15,6 +15,7 @@ Stránka zapisuje do tej istej tabuľky, ktorú už poznáš. Kto chce, môže �
 ## Piatok
 
 Tu vidíš, či sa najbližší piatok hrá a koľko ľudí je prihlásených.
+Hodinu po začiatku hry sa ukáže ďalší piatok.
 
 | Farba | Význam |
 |---|---|

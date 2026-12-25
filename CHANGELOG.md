@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.13.3 - 2026-12-25
+
+- Fixed: on a Friday the page offered the finished game until midnight. A date now disappears one hour after its start and the next Friday takes over. A changed time counts; a cancelled date counts from the usual time.
+- Data remembered on the device no longer shows a finished game while the page is loading.
+
 ## 0.13.2 - 2026-12-25
 
 - The web address of the test copy is archived for good (Q34), so pages left open from the trial cannot write there. The test sheet, its script and data stay. A future test needs a new deployment with a new address.

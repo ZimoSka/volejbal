@@ -1,6 +1,7 @@
 /** Keeps the date columns complete: the nearest Friday always has a column and every column has a date. */
 
 var AUTOMATIC = 'automaticky';
+var SHOWN_AFTER_START_MS = 60 * 60 * 1000;
 
 /** Returns the grid, read again after a repair. Adds what was repaired to fixes, for the log. */
 function repairDates(ctx, grid, state, fixes) {
@@ -8,13 +9,36 @@ function repairDates(ctx, grid, state, fixes) {
     SpreadsheetApp.flush();
     grid = readGrid(ctx);
   }
-  var friday = nearestFriday(today(ctx));
-  if (grid.dates.some(function (date) { return date.day === friday && date.kind !== 'cottage'; })) return grid;
-  var status = usualTime(grid.dates.map(function (date) { return date.status; }));
+  var friday = currentFriday(ctx, grid);
+  if (gameOn(grid, friday)) return grid;
+  var status = gridTime(grid);
   insertDate(ctx, grid, friday, status);
   fixes.push({ name: STATUS_NAME, dateKey: friday, oldValue: '', newValue: status });
   SpreadsheetApp.flush();
   return readGrid(ctx);
+}
+
+function gameOn(grid, day) {
+  return grid.dates.filter(function (date) { return date.day === day && date.kind !== 'cottage'; })[0];
+}
+
+function gridTime(grid) {
+  return usualTime(grid.dates.map(function (date) { return date.status; }));
+}
+
+/** An hour after the start a date makes way for the next one. A cottage night stays until midnight: null. */
+function endOf(ctx, date, usual) {
+  if (date.kind === 'cottage') return null;
+  var time = parseStatus(date.status).time || usual;
+  return Utilities.parseDate(date.day + ' ' + time, ctx.zone, 'yyyy-MM-dd H:mm').getTime() + SHOWN_AFTER_START_MS;
+}
+
+/** The Friday people sign up for: today's, until its game makes way for the next week. */
+function currentFriday(ctx, grid) {
+  var friday = nearestFriday(today(ctx));
+  var usual = gridTime(grid);
+  var game = gameOn(grid, friday) || { day: friday, status: usual, kind: 'game' };
+  return Date.now() < endOf(ctx, game, usual) ? friday : addDays(friday, 7);
 }
 
 /**
