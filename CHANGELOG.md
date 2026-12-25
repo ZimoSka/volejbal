@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.14.1 - 2026-12-25
+
+- Live `Log` repaired (T10.1, T10.2) and 0.14.0 deployed: 10 entries of 25. 12. have their old value and source back, three of them the name in `User`. The filter covers A to G, rows 1 to 2110. Row count and all older values equal the backup taken just before. Not known: whether the filter grows by itself beyond row 2110.
+
 ## 0.14.0 - 2026-12-25
 
 - The log writes the name chosen in the app into `User`. The column `Kto zapísal` is gone (T10.4, Q36).

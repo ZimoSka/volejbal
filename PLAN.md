@@ -39,7 +39,7 @@ Approved on 2026-12-25: T1, T2 and T3, with the changes included below. T4 to T7
 | | T9.3 | A private table of accounts, edited by the owner on the Admin page. |
 | | T9.4 | People without a Google account pick a name as before. |
 | | T9.5 | An admin with a listed account needs no password. |
-| **T10 Repair of the log** (approved, Q35 and Q36) | T10.1 | Back up `Log` and return the added values to their rows. Sorting with a filter on columns A to E had separated 10 rows. |
+| **T10 Repair of the log** (done, Q35 and Q36) | T10.1 | Back up `Log` and return the added values to their rows. Sorting with a filter on columns A to E had separated 10 rows. |
 | | T10.2 | Extend the filter to all columns. |
 | | T10.3 | History on the page goes by time, not by the order of rows. |
 | | T10.4 | The name from the app goes into `User`; `Kto zapísal` is removed. |
