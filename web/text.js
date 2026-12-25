@@ -32,20 +32,31 @@ var VolejbalText = (function () {
     return name.charAt(0).toUpperCase() + name.slice(1) + ' ' + shortDate(day);
   }
 
-  function time(status) {
-    var match = status.match(/^(\d{1,2})[:.](\d{2})/);
-    return match ? match[1] + ':' + match[2] : '';
-  }
-
   /* 1 hráč, 2 to 4 hráči, 5 and more hráčov */
   function plural(count, one, few, many) {
     return count + ' ' + (count === 1 ? one : count > 1 && count < 5 ? few : many);
   }
 
-  function gameState(total, min) {
-    if (total >= min) return 'Hrá sa';
-    var missing = min - total;
-    return (missing > 1 && missing < 5 ? 'Chýbajú ' : 'Chýba ') + plural(missing, 'hráč', 'hráči', 'hráčov');
+  /* What a visitor needs to see first: {type, icon, title, detail}. The type is also the colour. */
+  function gameState(date, min) {
+    if (date.kind === 'cancelled') {
+      var reason = date.status.toUpperCase() === 'NEBUDE' ? '' : ' (' + date.status + ')';
+      return { type: 'off', icon: '✕', title: 'NEHRÁ SA', detail: 'Telocvičňa nie je k dispozícii' + reason };
+    }
+    if (date.kind === 'cottage') return { type: 'other', icon: '', title: 'CHATA', detail: '' };
+    if (date.total >= min) return { type: 'on', icon: '✓', title: 'HRÁ SA', detail: 'Telocvičňa je k dispozícii a hráčov je dosť' };
+    var missing = min - date.total;
+    return {
+      type: 'few', icon: '!', title: 'ZATIAĽ MÁLO ĽUDÍ',
+      detail: 'Telocvičňa je k dispozícii, ' + (missing > 1 && missing < 5 ? 'chýbajú ' : 'chýba ') + plural(missing, 'hráč', 'hráči', 'hráčov')
+    };
+  }
+
+  /* 'Iná telocvičňa: Karlovka · Iný čas: 17:00', or '' for the usual place and time. */
+  function changes(date) {
+    if (date.kind === 'other') return date.status;
+    if (date.kind !== 'game') return '';
+    return [date.place && 'Iná telocvičňa: ' + date.place, date.timeChanged && 'Iný čas: ' + date.time].filter(Boolean).join(' · ');
   }
 
   /* 'a, meškám' becomes 'Áno, meškám'. Anything typed differently is shown as written. */
@@ -66,7 +77,7 @@ var VolejbalText = (function () {
   }
 
   return {
-    ANSWERS: ANSWERS, shortDate: shortDate, longDate: longDate, time: time, plural: plural,
-    gameState: gameState, cell: cell, stamp: stamp, error: error
+    ANSWERS: ANSWERS, shortDate: shortDate, longDate: longDate, plural: plural,
+    gameState: gameState, changes: changes, cell: cell, stamp: stamp, error: error
   };
 })();

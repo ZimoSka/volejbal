@@ -82,6 +82,47 @@ function buildOrder(entries) {
   return numbers;
 }
 
+/**
+ * Splits the time row: "17:00 Karlovka" is {time: '17:00', place: 'Karlovka'}. A place is written only
+ * when it is not the usual gym. The time goes first, because the sheet's total also counts cells of this
+ * row that start with "a".
+ */
+function parseStatus(status) {
+  var match = cleanText(status).match(/^(\d{1,2})[:.](\d{2})(?::\d{2})?[\s,]*(.*)$/);
+  return match ? { time: match[1] + ':' + match[2], place: match[3] } : { time: '', place: '' };
+}
+
+function formatStatus(time, place) {
+  var match = cleanText(time).match(/^(\d{1,2}):(\d{2})$/);
+  if (!match || Number(match[1]) > 23 || Number(match[2]) > 59) throw new Error('Invalid time: ' + time);
+  var where = cleanText(place, 40);
+  return Number(match[1]) + ':' + match[2] + (where ? ' ' + where : '');
+}
+
+/** The most frequent start time. A date with another time is announced as a change. */
+function usualTime(statuses) {
+  var counts = {};
+  var best = '15:00';
+  statuses.forEach(function (status) {
+    var time = parseStatus(status).time;
+    if (!time) return;
+    counts[time] = (counts[time] || 0) + 1;
+    if (counts[time] > (counts[best] || 0)) best = time;
+  });
+  return best;
+}
+
+/** Days are texts such as 2027-01-31. */
+function addDays(day, count) {
+  var p = day.split('-').map(Number);
+  return new Date(Date.UTC(p[0], p[1] - 1, p[2] + count)).toISOString().slice(0, 10);
+}
+
+/** Today, if it is Friday. */
+function nearestFriday(day) {
+  return addDays(day, (5 - new Date(day + 'T00:00:00Z').getUTCDay() + 7) % 7);
+}
+
 /** Kind of a date, from the text in the time row. */
 function dateKind(status) {
   var text = cleanText(status);

@@ -112,8 +112,8 @@ test('admin: cancel, restore, new date; others are refused', () => {
   w.call({ action: 'answer', actor: 'P1', player: 'P1', date: D2, answer: 'yes' });
   assert.throws(() => w.call({ action: 'setStatus', actor: 'P1', date: D2, status: 'NEBUDE' }), /ADMIN_ONLY/);
   assert.strictEqual(w.date(w.call({ action: 'setStatus', actor: 'Zimo', date: D2, status: 'NEBUDE' }), D2).kind, 'cancelled');
-  const back = w.date(w.call({ action: 'setStatus', actor: 'Zimo', date: D2, status: '16:00' }), D2);
-  assert.deepStrictEqual([back.kind, back.status, back.players.length], ['game', '16:00', 1]);
+  const back = w.date(w.call({ action: 'setStatus', actor: 'Zimo', date: D2, time: '16:00', place: 'Karlovka' }), D2);
+  assert.deepStrictEqual([back.kind, back.status, back.time, back.place, back.timeChanged, back.players.length], ['game', '16:00 Karlovka', '16:00', 'Karlovka', true, 1]);
   w.main.getRange(w.total, 6, 2, 1).merge();
   const data = w.call({ action: 'addDate', actor: 'Zimo', day: '2027-01-05', time: '17:00' });
   assert.deepStrictEqual(data.dates.map((d) => d.key), [D1, '2027-01-05', D2]);
@@ -146,4 +146,26 @@ test('no colours are ever written and unknown names are refused', () => {
   assert.strictEqual(w.note('P13', D1), '13');
   assert.strictEqual(w.main.colourWrites, 0);
   assert.throws(() => w.call({ action: 'answer', actor: '=HACK()', player: 'P1', date: D1, answer: 'yes' }), /Name not found/);
+});
+
+test('a missing nearest Friday is added once, with the usual time, and logged as automatic', () => {
+  const w = world();
+  w.type('P1', D2, 'a'); w.timer();
+  w.main.cells.forEach((r) => r.splice(COL[D1] - 1, 1));
+  w.timer(); w.timer();
+  assert.deepStrictEqual(w.get().dates.map((d) => [d.key, d.kind, d.status]), [[D1, 'game', '15:00'], [D2, 'game', '15:00']]);
+  assert.strictEqual(w.get().friday, D1);
+  assert.strictEqual(w.date(w.get(), D2).players[0].order, 1);
+  assert.deepStrictEqual(w.log().slice(1), [['15:00', 'Termín', D1, '', 'automaticky', '']]);
+});
+
+test('dates broken by a deleted column are repaired without losing anyone', () => {
+  const w = world();
+  w.type('P1', D2, 'a'); w.timer();
+  w.main.cells.forEach((r) => r.splice(COL[D1] - 1, 1));
+  w.main.cell(1, 5).value = '#REF!';
+  w.timer();
+  assert.deepStrictEqual(w.get().dates.map((d) => d.key), [D1, D2]);
+  assert.strictEqual(w.date(w.get(), D2).players[0].name, 'P1');
+  assert.ok(w.log().slice(1).every((row) => row[4] === 'automaticky'));
 });

@@ -161,10 +161,18 @@
     if (window.confirm('Odhlásiť hosťa ' + guest.name + '?')) change('removeGuest', { date: date.key, slot: guest.slot });
   }
 
-  function setStatus(date, status) {
-    var question = status === 'NEBUDE' ? 'Zrušiť termín ' + T.longDate(date.day) + '?' : '';
-    if (question && !window.confirm(question)) return;
-    change('setStatus', { date: date.key, status: status }, function () { delete ui.drafts['time:' + date.key]; });
+  function cancel(date) {
+    if (!window.confirm('Naozaj sa ' + T.longDate(date.day) + ' nehrá?')) return;
+    change('setStatus', { date: date.key, status: 'NEBUDE' }, function () { forgetTerms(date); });
+  }
+
+  function saveTerms(date, time, place) {
+    change('setStatus', { date: date.key, time: time, place: place }, function () { forgetTerms(date); });
+  }
+
+  function forgetTerms(date) {
+    delete ui.drafts['time:' + date.key];
+    delete ui.drafts['place:' + date.key];
   }
 
   function addDate() {
@@ -240,41 +248,43 @@
   function dates() {
     var all = ui.data.dates;
     if (!all.length) return h('p', {}, 'V tabuľke nie je žiadny ďalší termín.');
-    var nearest = all.filter(function (date) { return date.kind !== 'cottage'; })[0] || all[0];
+    /* The nearest Friday always comes first, also when nobody plays. The backend makes sure it exists. */
+    var fridays = all.filter(function (date) { return date.day === ui.data.friday; });
+    var nearest = fridays.filter(function (date) { return date.kind !== 'cottage'; })[0] || fridays[0] || all[0];
     var others = all.filter(function (date) { return date !== nearest; });
     return h('main', {},
-      h('section', { 'class': 'card nearest' }, h('h2', {}, T.longDate(nearest.day)), details(nearest)),
-      h('section', { 'class': 'others' }, h('h2', {}, 'Ďalšie termíny'), others.map(row), isAdmin() && newDate()));
+      h('section', { 'class': 'card nearest' }, h('h2', {}, T.longDate(nearest.day), nearest.time && nearest.kind !== 'cancelled' && ' o ' + nearest.time), details(nearest)),
+      h('section', { 'class': 'others' }, h('h2', {}, 'Ostatné termíny'), others.map(row), isAdmin() && newDate()));
   }
 
   function row(date) {
     var open = !!ui.open[date.key];
     var me = mine(date);
     var usable = date.kind === 'game' || date.kind === 'other';
-    var state = date.kind === 'cancelled' ? 'ZRUŠENÉ' : date.kind === 'cottage' ? 'Chata' : date.total + ' / ' + ui.data.max;
+    var game = T.gameState(date, ui.data.min);
+    var state = usable ? date.total + ' / ' + ui.data.max : game.title;
     return h('div', { 'class': 'card row' + (date.kind === 'cancelled' ? ' cancelled' : '') },
       h('div', { 'class': 'rowhead' },
         h('button', {
           type: 'button', 'class': 'toggle', 'aria-expanded': open ? 'true' : 'false',
           onclick: function () { ui.open[date.key] = !open; draw(); }
-        }, h('span', { 'class': 'arrow', 'aria-hidden': 'true' }, open ? '▾' : '▸'), h('b', {}, T.longDate(date.day)), h('span', { 'class': 'state' }, state)),
+        }, h('span', { 'class': 'arrow', 'aria-hidden': 'true' }, open ? '▾' : '▸'), h('b', {}, T.longDate(date.day)), h('span', { 'class': 'state text-' + game.type }, state)),
         usable && (me ? h('span', { 'class': 'badge ' + me.answer }, T.ANSWERS[me.answer] || me.note)
           : button('Idem', 'quick', function () { answer(date, 'yes'); }))),
+      !open && T.changes(date) && h('p', { 'class': 'rowchange' }, T.changes(date)),
       open && details(date));
   }
 
   function details(date) {
-    if (date.kind === 'cottage') return h('p', {}, 'Na chatu sa zatiaľ zapisuj priamo v tabuľke.');
+    if (date.kind === 'cottage') return h('div', {}, banner(date), h('p', {}, 'Na chatu sa zatiaľ zapisuj priamo v tabuľke.'));
     if (date.kind === 'cancelled') {
-      return h('div', {}, h('p', { 'class': 'cancelledtext' }, 'ZRUŠENÉ', date.status.toUpperCase() !== 'NEBUDE' && ' (' + date.status + ')'), isAdmin() && admin(date));
+      return h('div', {}, banner(date), isAdmin() && admin(date));
     }
     var me = mine(date);
-    return h('div', {},
+    return h('div', {}, banner(date),
       h('div', { 'class': 'summary' },
         h('span', { 'class': 'count' }, date.total, h('small', {}, ' / ' + ui.data.max)),
-        h('span', {}, h('b', { 'class': date.total >= ui.data.min ? 'good' : 'low' }, T.gameState(date.total, ui.data.min)), h('br'),
-          T.time(date.status) ? 'Začiatok ' + T.time(date.status) : date.status)),
-      myPlace(me),
+        myPlace(me)),
       h('div', { role: 'group', 'aria-label': 'Prídeš?' }, answerRow(MAIN_ANSWERS, 'main'), answerRow(RARE_ANSWERS, 'rare')),
       noteForm(date, me), lists(date), guestForm(date), isAdmin() && admin(date));
 
@@ -285,6 +295,16 @@
         return button(T.ANSWERS[key], 'answer ' + key + (chosen ? ' chosen' : ''), function () { answer(date, key); }, { 'aria-pressed': chosen ? 'true' : 'false' });
       }));
     }
+  }
+
+  /* The most visible part of a date: is there a game, and is anything different from usual? */
+  function banner(date) {
+    var game = T.gameState(date, ui.data.min);
+    var changed = T.changes(date);
+    return h('div', {},
+      h('div', { 'class': 'banner ' + game.type }, game.icon && h('span', { 'class': 'icon', 'aria-hidden': 'true' }, game.icon),
+        h('span', {}, h('b', {}, game.title), game.detail && h('span', { 'class': 'detail' }, game.detail))),
+      changed && h('div', { 'class': 'banner changed' }, h('span', {}, h('b', {}, 'ZMENA'), h('span', { 'class': 'detail' }, changed))));
   }
 
   function myPlace(me) {
@@ -340,14 +360,17 @@
   }
 
   function admin(date) {
-    var key = 'time:' + date.key;
     var cancelled = date.kind === 'cancelled';
-    var time = field(key, T.time(date.status) || '15:00', { type: 'time', 'aria-label': 'Čas začiatku' });
-    return h('div', { 'class': 'admin' }, h('h3', {}, 'Správa termínu'),
-      h('form', { 'class': 'line', onsubmit: function (e) { e.preventDefault(); setStatus(date, time.value); } }, time,
-        h('button', { type: 'submit', disabled: !!ui.busy }, cancelled ? 'Obnoviť termín' : 'Zmeniť čas'),
-        !cancelled && button('Zrušiť termín', 'danger', function () { setStatus(date, 'NEBUDE'); })));
+    var time = field('time:' + date.key, twoDigits(date.time) || '15:00', { type: 'time', 'aria-label': 'Čas začiatku' });
+    var place = field('place:' + date.key, date.place, { type: 'text', maxlength: 40, placeholder: 'Iná telocvičňa (inak prázdne)', 'aria-label': 'Iná telocvičňa' });
+    return h('div', { 'class': 'admin' }, h('h3', {}, 'Správa termínu (iba admin)'),
+      h('form', { 'class': 'line', onsubmit: function (e) { e.preventDefault(); saveTerms(date, time.value, place.value); } }, time, place,
+        h('button', { type: 'submit', disabled: !!ui.busy }, cancelled ? 'Telocvičňa je k dispozícii' : 'Uložiť zmenu'),
+        !cancelled && button('Nehrá sa', 'danger', function () { cancel(date); })));
   }
+
+  /* A time input accepts 09:00, not 9:00. */
+  function twoDigits(time) { return time && time.length === 4 ? '0' + time : time; }
 
   function newDate() {
     return h('div', { 'class': 'card admin' }, h('h3', {}, 'Pridať mimoriadny termín'),
@@ -373,7 +396,7 @@
   function entry(item) {
     /* Rows from before the new backend have no source and no old value. */
     var values = (item.source ? T.cell(item.oldValue) + ' → ' : '') + T.cell(item.newValue);
-    var origin = item.source === 'appka' ? 'cez appku' + (item.actor && item.actor !== item.name ? ', zapísané: ' + item.actor : '') : item.source ? 'v tabuľke' : '';
+    var origin = item.source === 'appka' ? 'cez appku' + (item.actor && item.actor !== item.name ? ', zapísané: ' + item.actor : '') : item.source === 'tabuľka' ? 'v tabuľke' : item.source;
     return h('li', {}, h('span', { 'class': 'when' }, T.stamp(item.time)),
       h('span', { 'class': 'who' }, h('b', {}, item.name), item.day && ' na ' + T.shortDate(item.day), h('span', { 'class': 'note' }, values),
         origin && h('small', {}, origin)));

@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.9.0 - 2026-12-25
+
+- Each date shows a large, coloured state: playing, too few people, not playing, and a separate notice of another gym or time.
+- Admins can set another gym together with the time. In the sheet it looks like `17:00 Karlovka`.
+- The nearest Friday is always first on the page. If its column is missing, the backend adds it.
+- Dates broken by a deleted column (`#REF!`) are repaired. Repairs are logged as `automaticky`.
+
 ## 0.8.0 - 2026-12-25
 
 - Yes and no are the main answers. "Rather yes" and "rather no" are smaller, secondary buttons.

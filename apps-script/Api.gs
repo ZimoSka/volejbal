@@ -76,48 +76,17 @@ function removeGuest(ctx, grid, request) {
   ctx.sheet.getRange(slot.row, findDate(grid, request.date).column).clearContent();
 }
 
-/** status: 'NEBUDE' or a time such as 15:00. Sign-ups stay, so a cancelled date can be restored. */
+/** status 'NEBUDE', or a time with an optional place. Sign-ups stay, so a cancelled date can be restored. */
 function setStatus(ctx, grid, request) {
-  var status = cleanText(request.status, 40);
-  if (!/^nebude/i.test(status) && !isTime(status)) throw new Error('Invalid status: ' + status);
+  var status = request.status === 'NEBUDE' ? 'NEBUDE' : formatStatus(request.time, request.place);
   ctx.sheet.getRange(STATUS_ROW, findDate(grid, request.date).column).setValue(status);
 }
 
-function isTime(text) {
-  var match = text.match(/^(\d{1,2}):(\d{2})$/);
-  return !!match && Number(match[1]) < 24 && Number(match[2]) < 60;
-}
-
-/** Google keeps the "previous + 7" formulas of the other columns pointing at the same dates. */
 function addDate(ctx, grid, request) {
   var day = String(request.day || '');
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(day) || !isTime(cleanText(request.time))) throw new Error('Invalid date or time');
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(day)) throw new Error('Invalid date: ' + day);
   if (grid.dates.some(function (date) { return date.day === day; })) throw new Error('DATE_EXISTS');
-  var model = grid.dates.filter(function (date) {
-    return ctx.sheet.getRange(grid.totalRow, date.column).getFormulaR1C1();
-  }).slice(-1)[0];
-  var formula = ctx.sheet.getRange(grid.totalRow, model.column).getFormulaR1C1();
-  var next = grid.dates.filter(function (date) { return date.day > day; })[0];
-  var column;
-  if (next) {
-    ctx.sheet.insertColumnBefore(next.column);
-    column = next.column;
-  } else {
-    column = grid.dates[grid.dates.length - 1].column + 1;
-    ctx.sheet.insertColumnAfter(column - 1);
-  }
-  var modelColumn = next && model.column >= column ? model.column + 1 : model.column;
-  copyMerges(ctx, grid.totalRow, modelColumn, column);
-  ctx.sheet.getRange(1, column).setValue(day);
-  ctx.sheet.getRange(STATUS_ROW, column).setValue(cleanText(request.time));
-  ctx.sheet.getRange(grid.totalRow, column).setFormulaR1C1(formula);
-}
-
-/** An inserted column does not get the merged cells of its neighbours, for example under the total. */
-function copyMerges(ctx, totalRow, from, to) {
-  ctx.sheet.getRange(1, from, totalRow, 1).getMergedRanges().forEach(function (merged) {
-    if (merged.getNumColumns() === 1) ctx.sheet.getRange(merged.getRow(), to, merged.getNumRows(), 1).merge();
-  });
+  insertDate(ctx, grid, day, formatStatus(request.time, request.place));
 }
 
 function readAdmins(ctx) {
@@ -136,15 +105,17 @@ function overview(ctx, grid, state) {
   var dates = grid.dates.filter(function (date) { return date.day >= from; }).slice(0, UPCOMING_LIMIT);
   var active = grid.people.filter(function (person) { return !hidden[person.row]; });
   var notes = readNotes(ctx, grid, dates);
+  var usual = usualTime(grid.dates.map(function (date) { return date.status; }));
   return {
     min: MIN_PLAYERS, max: MAX_PLAYERS,
     names: active.map(function (person) { return person.name; }),
-    admins: readAdmins(ctx),
-    dates: dates.map(function (date) { return describeDate(grid, state, date, notes); })
+    admins: readAdmins(ctx), friday: nearestFriday(from),
+    dates: dates.map(function (date) { return describeDate(grid, state, date, notes, usual); })
   };
 }
 
-function describeDate(grid, state, date, notes) {
+function describeDate(grid, state, date, notes, usual) {
+  var when = parseStatus(date.status);
   var numbers = orderFor(grid, state, date.key);
   var players = [];
   grid.people.forEach(function (person) {
@@ -169,6 +140,7 @@ function describeDate(grid, state, date, notes) {
   guests.sort(function (a, b) { return a.since - b.since; });
   return {
     key: date.key, day: date.day, status: date.status, kind: date.kind,
+    time: when.time, place: when.place, timeChanged: !!when.time && when.time !== usual,
     total: Number(grid.shown[grid.totalRow - 1][date.column - 1]) || 0,
     players: players, guests: guests
   };

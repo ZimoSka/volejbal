@@ -62,18 +62,20 @@ test('further dates: quick sign-up, cancelled date, no admin tools for others', 
   await as('Dana');
   await click('Idem', '.row >> nth=0');
   assert.match(await text('.row >> nth=0'), /3 \/ 12[\s\S]*Áno/);
-  assert.match(await text('.row >> nth=1'), /ZRUŠENÉ/);
+  assert.match(await text('.row >> nth=1'), /NEHRÁ SA/);
   assert.strictEqual(await page.locator('.admin').count(), 0);
 });
 
 test('admin on a computer: cancel, restore, new date', options, async (t) => {
   const { page, as, click, text } = await open(t, createWorld(SAMPLE), { width: 1280, height: 800 });
   await as('Zimo');
-  await click('Zrušiť termín');
-  assert.match(await text('.nearest'), /ZRUŠENÉ/);
+  assert.match(await text('.nearest'), /HRÁ SA/);
+  await click('Nehrá sa');
+  assert.match(await text('.nearest'), /NEHRÁ SA[\s\S]*Telocvičňa nie je k dispozícii/);
   await page.fill('.nearest input[type=time]', '16:30');
-  await click('Obnoviť termín');
-  assert.match(await text('.nearest'), /Začiatok 16:30/);
+  await page.fill('.nearest input[aria-label="Iná telocvičňa"]', 'Karlovka');
+  await click('Telocvičňa je k dispozícii');
+  assert.match(await text('.nearest'), /o 16:30[\s\S]*ZMENA[\s\S]*Iná telocvičňa: Karlovka · Iný čas: 16:30/);
   await page.fill('#newDay', '2027-01-05');
   await click('Pridať', '.others');
   assert.match(await text('.row >> nth=0'), /Utorok 5\.\s1\./);

@@ -62,7 +62,17 @@ Google's [quotas](https://developers.google.com/apps-script/guides/services/quot
 ```
 
 - First visit: pick your name from the list of visible player rows. The phone remembers it. No password.
-- Fewer than 8: "Chýbajú N hráči". From 8 to 12: "Hrá sa". Above 12: the extra people are listed as "Náhradníci".
+- The nearest Friday is always the first card, also when nobody plays that day. Other dates follow below.
+- Every date has one large state, told apart by colour, icon and text:
+
+| State | When | Who decides |
+|---|---|---|
+| `HRÁ SA`, green | The gym is available and at least 8 people are signed up. | the count |
+| `ZATIAĽ MÁLO ĽUDÍ`, yellow | The gym is available and fewer than 8 are signed up. Shows how many are missing. | the count |
+| `NEHRÁ SA`, red | Row 4 starts with `NEBUDE`: the gym is not available. | an admin |
+| `ZMENA`, violet, next to one of the first two | Another gym or another time than usual. | an admin |
+
+- Above 12: the extra people are listed as "Náhradníci".
 - A person who signs up in 13th place or later is told at once: "Si náhradník č. N".
 
 An `AGO` date is shown as its own card, "Chata", next to the game on the same day:
@@ -98,6 +108,9 @@ An `AGO` date is shown as its own card, "Chata", next to the game on the same da
 | Cottage (`AGO`) | Two adjacent columns, one per night: Friday to Saturday and Saturday to Sunday. The app writes `a` or `n` into each column, so one night or both can be chosen. Each night has its own headcount. No limit of 12, no minimum and no substitutes. A lone `AGO` column, as in 2026, is shown as a single choice. |
 | Admins | People who look after the gym and attendance. They need no Google account: the admin actions run through the app like everything else. Their names are listed in the `app` tab, starting with the owner, who can add others there. |
 | Fewer than 8 | The app only shows a warning. An admin decides. |
+| Another gym or time | An admin sets both in one step. Row 4 then holds the time and the place, `17:00 Karlovka`. The time stays first, because the total also counts cells of row 4 that start with "a". The usual time is the most frequent one in row 4. |
+| Missing Friday | If the nearest Friday (today included) has no column, the backend inserts it with the usual time. An admin then marks it as not playing if needed. |
+| Broken dates | Deleting a column turns all later dates into `#REF!`. The backend writes the right date into the first broken cell and the rest recover. |
 | Adding a date | Weekly Fridays already exist. "Add date" is for extra days: it inserts a column in date order, and must keep the `previous + 7` date formulas correct. |
 
 ## 5. Hosting options
@@ -172,7 +185,7 @@ Timer cost: 288 runs a day at an assumed 3 seconds is about 15 minutes, against 
 
 ### Log
 
-`Log` stays and keeps its five columns. Three are added: old value, source (app or sheet) and who made the change.
+`Log` stays and keeps its five columns. Three are added: old value, source (app, sheet or automatic repair) and who made the change.
 
 - For an entry from the app, "who" is the name chosen in the app.
 - For an entry in the sheet, Google does not reliably reveal the person. The log shows whose row changed, when, and from what to what.

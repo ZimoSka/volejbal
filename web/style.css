@@ -27,8 +27,20 @@ nav { display: flex; width: 100%; margin-top: 8px; border-bottom: 1px solid #c5c
 .summary { display: flex; align-items: center; }
 .count { font-size: 44px; font-weight: bold; line-height: 1; margin-right: 16px; white-space: nowrap; }
 .count small { font-size: 22px; color: #51606f; font-weight: normal; }
-.good { color: #1d6b34; }
-.low { color: #9a4a00; }
+.banner { display: flex; align-items: center; border-radius: 10px; padding: 10px 14px; margin-bottom: 8px; color: #fff; }
+.banner b { display: block; font-size: 25px; line-height: 1.2; }
+.banner .icon { flex: 0 0 auto; font-size: 34px; font-weight: bold; line-height: 1; width: 44px; }
+.banner .detail { display: block; font-size: 16px; }
+.banner.on { background: #1d6b34; }
+.banner.few { background: #ffd35c; color: #3b2a00; }
+.banner.off { background: #a32a1f; }
+.banner.other { background: #51606f; }
+.banner.changed { background: #e7e0fa; color: #3d2380; border: 2px solid #6a47c2; }
+.banner.changed b { font-size: 16px; }
+.banner.changed .detail { font-size: 19px; font-weight: bold; }
+.text-on { color: #1d6b34; font-weight: bold; }
+.text-off { color: #a32a1f; font-weight: bold; }
+.rowchange { margin: 0 0 6px 22px; color: #3d2380; font-weight: bold; font-size: 16px; }
 .place { font-weight: bold; }
 .substitute { color: #9a4a00; }
 
@@ -69,7 +81,6 @@ li.me { background: #eaf2fc; }
 .badge { min-width: 62px; text-align: center; font-weight: bold; }
 .badge.yes, .badge.likely { color: #1d6b34; }
 .badge.no, .badge.unlikely { color: #a32a1f; }
-.cancelled .state, .cancelledtext { color: #a32a1f; font-weight: bold; }
 
 .row .admin, .nearest .admin { border-top: 1px dashed #aab5c0; margin-top: 14px; }
 .danger { color: #a32a1f; border-color: #a32a1f; }

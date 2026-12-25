@@ -24,10 +24,12 @@ function withLock(job) {
  * noteChange: see writeAnswer.
  */
 function syncSheet(ctx, source, actor, known, noteChange) {
-  var grid = readGrid(ctx);
   var before = known || readState(ctx);
+  var fixes = [];
+  var grid = repairDates(ctx, readGrid(ctx), before, fixes);
   var now = Date.now();
   var result = diffStates(before, gridCells(grid), now);
+  markFixes(result.changes, fixes);
   addNoteToLog(result.changes, noteChange);
   if (result.changes.length) {
     appendLog(ctx, grid, result.changes, now, source, actor);
@@ -107,7 +109,7 @@ function appendLog(ctx, grid, changes, now, source, actor) {
   ensureRows(log, log.getLastRow() + changes.length);
   var time = new Date(now);
   var rows = changes.map(function (change) {
-    return [time, '', change.newValue, change.name, change.dateKey.slice(0, 10), change.oldValue, source, actor || ''];
+    return [time, '', change.newValue, change.name, change.dateKey.slice(0, 10), change.oldValue, change.source || source, change.source ? '' : actor || ''];
   });
   log.getRange(log.getLastRow() + 1, 1, rows.length, rows[0].length).setValues(rows);
 }
