@@ -23,19 +23,22 @@ async function open(t, world, viewport = { width: 375, height: 740 }) {
   return {
     page, errors, idle,
     as: (name) => page.selectOption('#me', name),
-    click: async (name, scope = '.nearest') => { await page.locator(scope).getByRole('button', { name, exact: true }).click(); await idle(); },
+    click: async (name, scope = 'main') => { await page.locator(scope).getByRole('button', { name, exact: true }).click(); await idle(); },
     text: (selector) => page.locator(selector).innerText()
   };
 }
 
-test('pick a name, answer, add a note; the name is remembered', options, async (t) => {
+test('page 1: pick a name, answer, add a note; the name is remembered', options, async (t) => {
   const world = createWorld(SAMPLE);
   const { page, as, click, text, idle, errors } = await open(t, world);
   assert.match(await text('#app'), /Kto si\?/);
   await as('Zimo');
+  assert.match(await text('main'), /Piatok 1\.\s1\. o 15:00[\s\S]*HRÁ SA[\s\S]*13 \/ 12/);
+  assert.doesNotMatch(await text('main'), /Lucia/);
   await click('Áno');
-  assert.match(await text('.nearest'), /Si náhradník č\. 1\./);
-  await page.fill('.nearest input[aria-label="Poznámka"]', 'prídem neskôr');
+  assert.match(await text('main'), /Si náhradník č\. 1\./);
+  await click('Pridať poznámku');
+  await page.fill('input[aria-label="Poznámka"]', 'prídem neskôr');
   await click('Uložiť');
   assert.strictEqual(world.main.cell(5, 4).value, 'a, prídem neskôr');
   await click('Nie');
@@ -47,37 +50,52 @@ test('pick a name, answer, add a note; the name is remembered', options, async (
   assert.deepStrictEqual(errors, []);
 });
 
-test('guests stand after all players and can be removed', options, async (t) => {
+test('page 2: who plays, who does not, guests after all players', options, async (t) => {
   const { page, as, click, text } = await open(t, createWorld(SAMPLE));
   await as('Jana');
-  await page.fill('.nearest input[aria-label="Meno hosťa"]', 'Laura');
+  await click('Kto hrá', 'nav');
+  assert.match(await text('.lists'), /Hráči[\s\S]*Lucia[\s\S]*Neprídu\s+Rudo[\s\S]*Nevyjadrili sa\s+Zimo, Soňa/);
+  await page.fill('input[aria-label="Meno hosťa"]', 'Laura');
   await click('Pridať hosťa');
-  assert.match(await text('.nearest .lists'), /Náhradníci[\s\S]*Miro \(hosť, zapísané: Eva\)[\s\S]*Laura \(hosť, zapísané: Jana\)/);
+  assert.match(await text('.lists'), /Náhradníci[\s\S]*Miro \(hosť, zapísané: Eva\)[\s\S]*Laura \(hosť, zapísané: Jana\)/);
   await click('Odhlásiť hosťa Laura');
-  assert.doesNotMatch(await text('.nearest .lists'), /Laura/);
+  assert.doesNotMatch(await text('.lists'), /Laura/);
 });
 
-test('further dates: quick sign-up, cancelled date, no admin tools for others', options, async (t) => {
-  const { page, as, click, text } = await open(t, createWorld(SAMPLE, { 2: 'NEBUDE' }));
+test('page 3: one tap for yes or no; a tap on the date shows who plays', options, async (t) => {
+  const { page, as, click, text } = await open(t, createWorld(SAMPLE, { 2: 'NEBUDE', 3: 'NEBUDE v MD' }));
   await as('Dana');
-  await click('Idem', '.row >> nth=0');
-  assert.match(await text('.row >> nth=0'), /3 \/ 12[\s\S]*Áno/);
+  assert.strictEqual(await page.getByRole('button', { name: 'Admin', exact: true }).count(), 0);
+  await click('Ďalšie', 'nav');
+  await click('Áno', '.row >> nth=0');
+  assert.match(await text('.row >> nth=0'), /3 \/ 12/);
+  assert.strictEqual(await page.locator('.row >> nth=0').locator('.yes').getAttribute('aria-pressed'), 'true');
+  await click('Nie', '.row >> nth=0');
+  assert.match(await text('.row >> nth=0'), /2 \/ 12/);
   assert.match(await text('.row >> nth=1'), /NEHRÁ SA/);
-  assert.strictEqual(await page.locator('.admin').count(), 0);
+  assert.strictEqual(await page.locator('.row >> nth=1').locator('.answer').count(), 0);
+  assert.match(await text('.row >> nth=2'), /Iná telocvičňa: nie v MD/);
+  await page.locator('.rowdate >> nth=0').click();
+  assert.match(await text('.lists'), /Peter\s+\+ Hana/);
+  await page.goBack();
+  assert.strictEqual(await page.locator('.row').count(), 5);
 });
 
-test('admin on a computer: cancel, restore, new date', options, async (t) => {
+test('page 4: admin cancels, restores, sets a place, adds a date', options, async (t) => {
   const { page, as, click, text } = await open(t, createWorld(SAMPLE), { width: 1280, height: 800 });
   await as('Zimo');
-  assert.match(await text('.nearest'), /HRÁ SA/);
+  await click('Admin', 'nav');
   await click('Nehrá sa');
-  assert.match(await text('.nearest'), /NEHRÁ SA[\s\S]*Telocvičňa nie je k dispozícii/);
-  await page.fill('.nearest input[type=time]', '16:30');
-  await page.fill('.nearest input[aria-label="Iná telocvičňa"]', 'Karlovka');
+  assert.match(await text('.banner'), /NEHRÁ SA[\s\S]*Telocvičňa nie je k dispozícii/);
+  await page.fill('main input[type=time] >> nth=0', '16:30');
+  await page.getByLabel(/^Miesto/).fill('Karlovka');
   await click('Telocvičňa je k dispozícii');
-  assert.match(await text('.nearest'), /o 16:30[\s\S]*ZMENA[\s\S]*Iná telocvičňa: Karlovka · Iný čas: 16:30/);
+  await click('Piatok', 'nav');
+  assert.match(await text('main'), /o 16:30[\s\S]*HRÁ SA[\s\S]*Iná telocvičňa: Karlovka · Iný čas: 16:30/);
+  await click('Admin', 'nav');
   await page.fill('#newDay', '2027-01-05');
-  await click('Pridať', '.others');
+  await click('Pridať');
+  await click('Ďalšie', 'nav');
   assert.match(await text('.row >> nth=0'), /Utorok 5\.\s1\./);
 });
 
@@ -86,10 +104,11 @@ test('history shows who changed what', options, async (t) => {
   await as('Jana');
   await click('Skôr nie');
   await click('História', 'nav');
-  assert.match(await text('.history li >> nth=0'), /Jana na 1\.\s1\.\s+Áno → Skôr nie\s+cez appku/);
+  await idle();
+  assert.match(await text('main li >> nth=0'), /Jana na 1\.\s1\.\s+Áno → Skôr nie\s+cez appku/);
   await page.selectOption('#filter-player', 'Karol');
   await idle();
-  assert.match(await text('.history li >> nth=0'), /Karol[\s\S]*Skôr áno, prídem 15:30/);
+  assert.match(await text('main li >> nth=0'), /Karol[\s\S]*Skôr áno, prídem 15:30/);
 });
 
 test('an unreachable backend is reported in words', options, async (t) => {

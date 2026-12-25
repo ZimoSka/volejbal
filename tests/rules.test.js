@@ -49,12 +49,13 @@ test('hover note keeps a text next to the number', () => {
 });
 
 test('kind of a date', () => {
-  assert.deepStrictEqual(['15:00', '15:00:00', '', 'NEBUDE', 'NEBUDE v MD', 'AGO', 'turnaj'].map(b.dateKind), ['game', 'game', 'game', 'cancelled', 'cancelled', 'cottage', 'other']);
+  assert.deepStrictEqual(['15:00', '15:00:00', '', 'NEBUDE', 'NEBUDE v MD', 'AGO', 'turnaj'].map(b.dateKind), ['game', 'game', 'game', 'cancelled', 'game', 'cottage', 'other']);
 });
 
 test('time row: time, other gym, usual time, nearest Friday', () => {
   assert.deepStrictEqual(plain(b.parseStatus('17:00 Karlovka')), { time: '17:00', place: 'Karlovka' });
   assert.deepStrictEqual(plain(b.parseStatus('15:00:00')), { time: '15:00', place: '' });
+  assert.deepStrictEqual(plain(b.parseStatus('NEBUDE v MD')), { time: '', place: 'nie v MD' });
   assert.strictEqual(b.formatStatus('09:30', ' Hala A '), '9:30 Hala A');
   assert.throws(() => b.formatStatus('25:00', ''));
   assert.strictEqual(b.usualTime(['17:00', '15:00', '15:00', 'NEBUDE']), '15:00');

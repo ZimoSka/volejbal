@@ -41,35 +41,25 @@ Google's [quotas](https://developers.google.com/apps-script/guides/services/quot
 
 ## 3. Screens
 
-```
-+------------------------------+   +------------------------------+
-| Volejbal          Jana  [v]  |   | Ďalšie termíny               |
-|                              |   |                              |
-| Piatok 8. 1.  15:00          |   | 15. 1.   3 / 12   [Idem]     |
-|        9 / 12  Hrá sa        |   | 22. 1.   0 / 12   [Idem]     |
-|                              |   | 29. 1.   ZRUŠENÉ             |
-| [   ÁNO   ] [   NIE   ]      |
-|  skôr áno    skôr nie        |   |                              |
-|                              |   +------------------------------+
-| 1. Jana                      |
-| 2. Peter                     |   Admin names also see, per date:
-| 3. Eva (hosť)          [x]   |   [Zrušiť] [Obnoviť] [Čas]
-| ...                          |   and [+ Termín]
-| Náhradníci                   |
-| 13. Karol                    |
-| [+ Pridať hosťa]             |
-+------------------------------+
-```
+One topic per page, because most people look on a phone:
+
+| Page | Content |
+|---|---|
+| Piatok | The nearest Friday only: is there a game, how many are signed up, yes or no, an optional note. |
+| Kto hrá | Names: players, substitutes, not coming, no answer yet. Guests are added here. Any date can be chosen. |
+| Ďalšie | Later dates, each with yes and no in one tap. A tap on the date opens its names. |
+| História | Who changed what and when. |
+| Admin | Only for admin names: time, place, not playing, an extra date. |
 
 - First visit: pick your name from the list of visible player rows. The phone remembers it. No password.
-- The nearest Friday is always the first card, also when nobody plays that day. Other dates follow below.
+- The first page always shows the nearest Friday, also when nobody plays that day.
 - Every date has one large state, told apart by colour, icon and text:
 
 | State | When | Who decides |
 |---|---|---|
 | `HRÁ SA`, green | The gym is available and at least 8 people are signed up. | the count |
 | `ZATIAĽ MÁLO ĽUDÍ`, yellow | The gym is available and fewer than 8 are signed up. Shows how many are missing. | the count |
-| `NEHRÁ SA`, red | Row 4 starts with `NEBUDE`: the gym is not available. | an admin |
+| `NEHRÁ SA`, red | Row 4 holds `NEBUDE`: the gym is not available. | an admin |
 | `ZMENA`, violet, next to one of the first two | Another gym or another time than usual. | an admin |
 
 - Above 12: the extra people are listed as "Náhradníci".
@@ -109,6 +99,7 @@ An `AGO` date is shown as its own card, "Chata", next to the game on the same da
 | Admins | People who look after the gym and attendance. They need no Google account: the admin actions run through the app like everything else. Their names are listed in the `app` tab, starting with the owner, who can add others there. |
 | Fewer than 8 | The app only shows a warning. An admin decides. |
 | Another gym or time | An admin sets both in one step. Row 4 then holds the time and the place, `17:00 Karlovka`. The time stays first, because the total also counts cells of row 4 that start with "a". The usual time is the most frequent one in row 4. |
+| `NEBUDE v MD` | The game is on, but not in the usual gym (MD = Mlynská Dolina). Shown as another gym, place not known. |
 | Missing Friday | If the nearest Friday (today included) has no column, the backend inserts it with the usual time. An admin then marks it as not playing if needed. |
 | Broken dates | Deleting a column turns all later dates into `#REF!`. The backend writes the right date into the first broken cell and the rest recover. |
 | Adding a date | Weekly Fridays already exist. "Add date" is for extra days: it inserts a column in date order, and must keep the `previous + 7` date formulas correct. |

@@ -14,8 +14,8 @@
   var root = document.getElementById('app');
 
   var ui = {
-    data: load('volejbal.data'), me: load('volejbal.name') || '', view: 'dates',
-    open: {}, drafts: {}, busy: '', pending: null, message: '', failed: false, history: null, filter: { player: '', date: '' }
+    data: load('volejbal.data'), me: load('volejbal.name') || '',
+    who: '', managed: '', noteOpen: '', drafts: {}, busy: '', pending: null, message: '', failed: false, history: null, filter: { player: '', date: '' }
   };
 
   /* ---------- storage and server ---------- */
@@ -58,7 +58,7 @@
         save('volejbal.data', data);
       }
       if (done) done();
-      draw();
+      if (ui.data && currentPage().load && !ui.history) currentPage().load(); else draw();
     }, function (error) {
       ui.busy = '';
       ui.pending = null;
@@ -147,7 +147,10 @@
       /* An old note stays only when the answer stays on the same side. */
       note = before && takesPlace(before) === takesPlace({ answer: key }) ? before.note : '';
     }
-    change('answer', { player: ui.me, date: date.key, answer: key, note: note }, function () { delete ui.drafts[draftKey]; });
+    change('answer', { player: ui.me, date: date.key, answer: key, note: note }, function () {
+      delete ui.drafts[draftKey];
+      ui.noteOpen = '';
+    });
   }
 
   function addGuest(date) {
@@ -187,7 +190,7 @@
     change('addDate', { day: day, time: time }, function () {
       ui.drafts.newDay = undefined;
       ui.drafts.newTime = undefined;
-      ui.open[day] = true;
+      ui.managed = day;
     });
   }
 
@@ -198,19 +201,38 @@
     draw();
   }
 
-  /* ---------- drawing ---------- */
+  /* ---------- pages ---------- */
+
+  /* The page is kept in the address (#kto), so the phone's back button works. */
+  var PAGES = [
+    { id: '', label: 'Piatok', draw: friday },
+    { id: 'kto', label: 'Kto hrá', draw: people },
+    { id: 'terminy', label: 'Ďalšie', draw: laterDates },
+    { id: 'historia', label: 'História', draw: history, load: loadHistory },
+    { id: 'admin', label: 'Admin', draw: adminPage, adminOnly: true }
+  ];
+
+  function currentPage() {
+    var id = window.location.hash.slice(1);
+    return PAGES.filter(function (page) { return page.id === id && (!page.adminOnly || isAdmin()); })[0] || PAGES[0];
+  }
+
+  function go(id) {
+    ui.message = '';
+    if (window.location.hash.slice(1) === id) draw(); else window.location.hash = id;
+  }
 
   function draw() {
     var focused = document.activeElement && document.activeElement.id;
-    var page = [];
-    if (ui.data) {
-      if (ui.data.names.indexOf(ui.me) < 0) ui.me = '';
-      page = [header(), messages(), ui.me ? (ui.view === 'history' ? history() : dates()) : welcome()];
+    var content;
+    if (!ui.data) {
+      content = [h('header', {}, h('h1', {}, 'Volejbal')), messages()];
     } else {
-      page = [h('h1', {}, 'Volejbal'), messages()];
+      if (ui.data.names.indexOf(ui.me) < 0) ui.me = '';
+      content = ui.me ? [header(), tabs(), messages(), currentPage().draw()] : [h('header', {}, h('h1', {}, 'Volejbal')), messages(), welcome()];
     }
     root.innerHTML = '';
-    add(root, page);
+    add(root, content);
     if (focused && document.getElementById(focused)) document.getElementById(focused).focus();
   }
 
@@ -228,16 +250,21 @@
   }
 
   function header() {
-    if (!ui.me) return h('header', {}, h('h1', {}, 'Volejbal'));
-    function tab(view, label) {
-      return button(label, 'tab' + (ui.view === view ? ' active' : ''), function () {
-        ui.view = view;
-        if (view === 'history') loadHistory(); else draw();
-      }, { 'aria-pressed': ui.view === view ? 'true' : 'false' });
-    }
     return h('header', {}, h('h1', {}, 'Volejbal'), nameSelect(),
-      h('nav', {}, tab('dates', 'Termíny'), tab('history', 'História'),
-        button('Obnoviť', 'tab right', ui.view === 'history' ? loadHistory : refresh)));
+      button('↻', 'refresh', currentPage().load || refresh, { 'aria-label': 'Obnoviť', title: 'Obnoviť' }));
+  }
+
+  function tabs() {
+    var current = currentPage();
+    return h('nav', {}, PAGES.filter(function (page) { return !page.adminOnly || isAdmin(); }).map(function (page) {
+      return h('button', {
+        type: 'button', 'class': 'tab' + (page === current ? ' active' : ''), 'aria-current': page === current ? 'page' : false,
+        onclick: function () {
+          ui.who = '';
+          go(page.id);
+        }
+      }, page.label);
+    }));
   }
 
   function welcome() {
@@ -245,56 +272,30 @@
       h('p', {}, 'Vyber svoje meno. Toto zariadenie si ho zapamätá.'), nameSelect());
   }
 
-  function dates() {
-    var all = ui.data.dates;
-    if (!all.length) return h('p', {}, 'V tabuľke nie je žiadny ďalší termín.');
-    /* The nearest Friday always comes first, also when nobody plays. The backend makes sure it exists. */
-    var fridays = all.filter(function (date) { return date.day === ui.data.friday; });
-    var nearest = fridays.filter(function (date) { return date.kind !== 'cottage'; })[0] || fridays[0] || all[0];
-    var others = all.filter(function (date) { return date !== nearest; });
-    return h('main', {},
-      h('section', { 'class': 'card nearest' }, h('h2', {}, T.longDate(nearest.day), nearest.time && nearest.kind !== 'cancelled' && ' o ' + nearest.time), details(nearest)),
-      h('section', { 'class': 'others' }, h('h2', {}, 'Ostatné termíny'), others.map(row), isAdmin() && newDate()));
+  /* The nearest Friday, also when nobody plays. The backend makes sure it exists. */
+  function nearest() {
+    var fridays = ui.data.dates.filter(function (date) { return date.day === ui.data.friday; });
+    return fridays.filter(function (date) { return date.kind !== 'cottage'; })[0] || fridays[0] || ui.data.dates[0];
   }
 
-  function row(date) {
-    var open = !!ui.open[date.key];
-    var me = mine(date);
-    var usable = date.kind === 'game' || date.kind === 'other';
-    var game = T.gameState(date, ui.data.min);
-    var state = usable ? date.total + ' / ' + ui.data.max : game.title;
-    return h('div', { 'class': 'card row' + (date.kind === 'cancelled' ? ' cancelled' : '') },
-      h('div', { 'class': 'rowhead' },
-        h('button', {
-          type: 'button', 'class': 'toggle', 'aria-expanded': open ? 'true' : 'false',
-          onclick: function () { ui.open[date.key] = !open; draw(); }
-        }, h('span', { 'class': 'arrow', 'aria-hidden': 'true' }, open ? '▾' : '▸'), h('b', {}, T.longDate(date.day)), h('span', { 'class': 'state text-' + game.type }, state)),
-        usable && (me ? h('span', { 'class': 'badge ' + me.answer }, T.ANSWERS[me.answer] || me.note)
-          : button('Idem', 'quick', function () { answer(date, 'yes'); }))),
-      !open && T.changes(date) && h('p', { 'class': 'rowchange' }, T.changes(date)),
-      open && details(date));
+  function pick(key) {
+    return ui.data.dates.filter(function (date) { return date.key === key; })[0] || nearest();
   }
 
-  function details(date) {
-    if (date.kind === 'cottage') return h('div', {}, banner(date), h('p', {}, 'Na chatu sa zatiaľ zapisuj priamo v tabuľke.'));
-    if (date.kind === 'cancelled') {
-      return h('div', {}, banner(date), isAdmin() && admin(date));
-    }
-    var me = mine(date);
-    return h('div', {}, banner(date),
-      h('div', { 'class': 'summary' },
-        h('span', { 'class': 'count' }, date.total, h('small', {}, ' / ' + ui.data.max)),
-        myPlace(me)),
-      h('div', { role: 'group', 'aria-label': 'Prídeš?' }, answerRow(MAIN_ANSWERS, 'main'), answerRow(RARE_ANSWERS, 'rare')),
-      noteForm(date, me), lists(date), guestForm(date), isAdmin() && admin(date));
+  function isOpen(date) { return date.kind === 'game' || date.kind === 'other'; }
 
-    function answerRow(keys, className) {
-      return h('div', { 'class': 'answers ' + className }, keys.map(function (key) {
-        /* The tapped answer is highlighted at once; Google needs a few seconds to save it. */
-        var chosen = ui.pending && ui.pending.date === date.key ? ui.pending.answer === key : !!me && me.answer === key;
-        return button(T.ANSWERS[key], 'answer ' + key + (chosen ? ' chosen' : ''), function () { answer(date, key); }, { 'aria-pressed': chosen ? 'true' : 'false' });
-      }));
-    }
+  function title(date) { return T.longDate(date.day) + (date.time && isOpen(date) ? ' o ' + date.time : ''); }
+
+  function dateSelect(id, date, onchange) {
+    return select({ id: id, 'class': 'dateselect', 'aria-label': 'Termín', onchange: function (e) { onchange(e.target.value); draw(); } },
+      ui.data.dates.map(function (other) { return [other.key, title(other) + (other.kind === 'cottage' ? ' (chata)' : '')]; }), date.key);
+  }
+
+  /* ---------- page 1: is there a game, how many people, sign up ---------- */
+
+  function friday() {
+    var date = nearest();
+    return h('main', { 'class': 'card' }, h('h2', {}, title(date)), banner(date), isOpen(date) && signUp(date));
   }
 
   /* The most visible part of a date: is there a game, and is anything different from usual? */
@@ -304,20 +305,54 @@
     return h('div', {},
       h('div', { 'class': 'banner ' + game.type }, game.icon && h('span', { 'class': 'icon', 'aria-hidden': 'true' }, game.icon),
         h('span', {}, h('b', {}, game.title), game.detail && h('span', { 'class': 'detail' }, game.detail))),
-      changed && h('div', { 'class': 'banner changed' }, h('span', {}, h('b', {}, 'ZMENA'), h('span', { 'class': 'detail' }, changed))));
+      changed && h('div', { 'class': 'banner changed' }, h('span', {}, h('b', {}, 'ZMENA'), h('span', { 'class': 'detail' }, changed))),
+      date.kind === 'cottage' && h('p', {}, 'Na chatu sa zatiaľ zapisuj priamo v tabuľke.'));
+  }
+
+  function signUp(date) {
+    var me = mine(date);
+    return h('div', {},
+      h('div', { 'class': 'summary' },
+        h('span', { 'class': 'count' }, date.total, h('small', {}, ' / ' + ui.data.max)),
+        h('span', {}, 'prihlásených', myPlace(me))),
+      h('div', { role: 'group', 'aria-label': 'Prídeš?' }, answerRow(date, MAIN_ANSWERS, 'main'), answerRow(date, RARE_ANSWERS, 'rare')),
+      note(date, me));
+  }
+
+  function answerRow(date, keys, className) {
+    return h('div', { 'class': 'answers ' + className }, keys.map(function (key) { return answerButton(date, key); }));
+  }
+
+  function answerButton(date, key) {
+    var me = mine(date);
+    /* The tapped answer is highlighted at once; Google needs a few seconds to save it. */
+    var chosen = ui.pending && ui.pending.date === date.key ? ui.pending.answer === key : !!me && me.answer === key;
+    return button(T.ANSWERS[key], 'answer ' + key + (chosen ? ' chosen' : ''), function () { answer(date, key); }, { 'aria-pressed': chosen ? 'true' : 'false' });
   }
 
   function myPlace(me) {
     if (!me || !me.order) return null;
-    if (me.order <= ui.data.max) return h('p', { 'class': 'place' }, 'Tvoje poradie: ' + me.order + '.');
-    return h('p', { 'class': 'place substitute' }, 'Si náhradník č. ' + (me.order - ui.data.max) + '.');
+    if (me.order <= ui.data.max) return h('b', { 'class': 'place' }, 'Tvoje poradie: ' + me.order + '.');
+    return h('b', { 'class': 'place substitute' }, 'Si náhradník č. ' + (me.order - ui.data.max) + '.');
   }
 
-  function noteForm(date, me) {
+  function note(date, me) {
     if (!me || ANSWER_KEYS.indexOf(me.answer) < 0) return null;
+    if (ui.noteOpen !== date.key) {
+      return h('p', { 'class': 'mynote' }, me.note && h('span', { 'class': 'note' }, me.note),
+        button(me.note ? 'Upraviť poznámku' : 'Pridať poznámku', 'link', function () { ui.noteOpen = date.key; draw(); }));
+    }
     return h('form', { 'class': 'line', onsubmit: function (e) { e.preventDefault(); answer(date, me.answer); } },
       field('note:' + date.key, me.note, { type: 'text', maxlength: 80, placeholder: 'Poznámka', 'aria-label': 'Poznámka' }),
       h('button', { type: 'submit', disabled: !!ui.busy }, 'Uložiť'));
+  }
+
+  /* ---------- page 2: who plays ---------- */
+
+  function people() {
+    var date = pick(ui.who);
+    return h('main', { 'class': 'card' }, dateSelect('who', date, function (key) { ui.who = key; }),
+      isOpen(date) ? [lists(date), guestForm(date)] : banner(date));
   }
 
   function person(number, name, extra, note, action) {
@@ -341,6 +376,9 @@
         return person('', entry.name, entry.answer === 'unlikely' && '(skôr nie)', entry.note);
       });
     }
+    var silent = ui.data.names.filter(function (name) {
+      return !date.players.some(function (entry) { return entry.name === name; });
+    });
     var unnamed = date.total - going.length - guests.length;
     return h('div', { 'class': 'lists' },
       group('Hráči', going.slice(0, ui.data.max).map(player)),
@@ -350,7 +388,8 @@
       }))),
       unnamed > 0 && h('p', { 'class': 'unnamed' }, 'V tabuľke je započítaných ešte +' + unnamed + ' bez mena.'),
       group('Nevedia', rest(['undecided', 'unclear'])),
-      group('Neprídu', rest(['unlikely', 'no'])));
+      group('Neprídu', rest(['unlikely', 'no'])),
+      silent.length > 0 && h('div', { 'class': 'group' }, h('h3', {}, 'Nevyjadrili sa'), h('p', {}, silent.join(', '))));
   }
 
   function guestForm(date) {
@@ -359,13 +398,42 @@
       h('button', { type: 'submit', disabled: !!ui.busy }, 'Pridať hosťa'));
   }
 
-  function admin(date) {
+  /* ---------- page 3: later dates, one tap for yes or no ---------- */
+
+  function laterDates() {
+    var first = nearest();
+    return h('main', {}, ui.data.dates.filter(function (date) { return date !== first; }).map(laterDate));
+  }
+
+  function laterDate(date) {
+    var game = T.gameState(date, ui.data.min);
+    var me = mine(date);
+    var rare = me && MAIN_ANSWERS.indexOf(me.answer) < 0 ? T.ANSWERS[me.answer] || me.note : '';
+    return h('div', { 'class': 'card row' },
+      h('button', { type: 'button', 'class': 'rowdate', 'aria-label': T.longDate(date.day) + ', kto hrá', onclick: function () { ui.who = date.key; go('kto'); } },
+        h('b', {}, T.longDate(date.day)),
+        h('span', { 'class': 'text-' + game.type }, isOpen(date) ? date.total + ' / ' + ui.data.max : game.title, rare && ' · ' + rare),
+        T.changes(date) && h('span', { 'class': 'rowchange' }, T.changes(date))),
+      isOpen(date) && MAIN_ANSWERS.map(function (key) { return answerButton(date, key); }));
+  }
+
+  /* ---------- page 4: admin of dates and places ---------- */
+
+  function adminPage() {
+    var date = pick(ui.managed);
+    return h('main', {},
+      h('section', { 'class': 'card' }, h('h2', {}, 'Termín a miesto'),
+        dateSelect('managed', date, function (key) { ui.managed = key; }), banner(date), date.kind !== 'cottage' && terms(date)),
+      newDate());
+  }
+
+  function terms(date) {
     var cancelled = date.kind === 'cancelled';
-    var time = field('time:' + date.key, twoDigits(date.time) || '15:00', { type: 'time', 'aria-label': 'Čas začiatku' });
-    var place = field('place:' + date.key, date.place, { type: 'text', maxlength: 40, placeholder: 'Iná telocvičňa (inak prázdne)', 'aria-label': 'Iná telocvičňa' });
-    return h('div', { 'class': 'admin' }, h('h3', {}, 'Správa termínu (iba admin)'),
-      h('form', { 'class': 'line', onsubmit: function (e) { e.preventDefault(); saveTerms(date, time.value, place.value); } }, time, place,
-        h('button', { type: 'submit', disabled: !!ui.busy }, cancelled ? 'Telocvičňa je k dispozícii' : 'Uložiť zmenu'),
+    var time = field('time:' + date.key, twoDigits(date.time) || '15:00', { type: 'time' });
+    var place = field('place:' + date.key, date.place, { type: 'text', maxlength: 40, placeholder: 'Mlynská Dolina' });
+    return h('form', { onsubmit: function (e) { e.preventDefault(); saveTerms(date, time.value, place.value); } },
+      h('label', {}, 'Čas', time), h('label', {}, 'Miesto (vyplň, iba ak sa hrá inde)', place),
+      h('div', { 'class': 'line' }, h('button', { type: 'submit', 'class': 'primary', disabled: !!ui.busy }, cancelled ? 'Telocvičňa je k dispozícii' : 'Uložiť čas a miesto'),
         !cancelled && button('Nehrá sa', 'danger', function () { cancel(date); })));
   }
 
@@ -373,11 +441,13 @@
   function twoDigits(time) { return time && time.length === 4 ? '0' + time : time; }
 
   function newDate() {
-    return h('div', { 'class': 'card admin' }, h('h3', {}, 'Pridať mimoriadny termín'),
+    return h('section', { 'class': 'card' }, h('h2', {}, 'Pridať mimoriadny termín'),
       h('form', { 'class': 'line', onsubmit: function (e) { e.preventDefault(); addDate(); } },
         field('newDay', '', { type: 'date', 'aria-label': 'Dátum' }), field('newTime', '15:00', { type: 'time', 'aria-label': 'Čas' }),
         h('button', { type: 'submit', disabled: !!ui.busy }, 'Pridať')));
   }
+
+  /* ---------- history ---------- */
 
   function history() {
     function filter(key, label, options) {
@@ -387,7 +457,7 @@
       }, [['', label]].concat(options), ui.filter[key]);
     }
     var entries = ui.history || [];
-    return h('main', { 'class': 'history' }, h('div', { 'class': 'line' },
+    return h('main', { 'class': 'card' }, h('div', { 'class': 'line' },
       filter('player', 'Všetci', ui.data.names.map(function (name) { return [name, name]; })),
       filter('date', 'Všetky termíny', ui.data.dates.map(function (date) { return [date.day, T.longDate(date.day)]; }))),
     h('ul', {}, entries.map(entry)), ui.history && !entries.length && h('p', {}, 'Žiadne zmeny.'));
@@ -406,7 +476,11 @@
 
   document.addEventListener('visibilitychange', function () {
     var typing = document.activeElement && document.activeElement.tagName === 'INPUT';
-    if (!document.hidden && !typing && ui.view === 'dates') refresh();
+    if (!document.hidden && !typing && !currentPage().load) refresh();
+  });
+  window.addEventListener('hashchange', function () {
+    window.scrollTo(0, 0);
+    if (ui.data && currentPage().load) currentPage().load(); else draw();
   });
   refresh();
 })();

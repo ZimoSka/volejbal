@@ -82,6 +82,9 @@ function buildOrder(entries) {
   return numbers;
 }
 
+/** "NEBUDE v MD" means that the game is on, only not in the usual gym (MD = Mlynská Dolina). */
+var PLAYED_ELSEWHERE = /^nebude\s+v\s+(\S.*)$/i;
+
 /**
  * Splits the time row: "17:00 Karlovka" is {time: '17:00', place: 'Karlovka'}. A place is written only
  * when it is not the usual gym. The time goes first, because the sheet's total also counts cells of this
@@ -89,7 +92,9 @@ function buildOrder(entries) {
  */
 function parseStatus(status) {
   var match = cleanText(status).match(/^(\d{1,2})[:.](\d{2})(?::\d{2})?[\s,]*(.*)$/);
-  return match ? { time: match[1] + ':' + match[2], place: match[3] } : { time: '', place: '' };
+  if (match) return { time: match[1] + ':' + match[2], place: match[3] };
+  var elsewhere = cleanText(status).match(PLAYED_ELSEWHERE);
+  return { time: '', place: elsewhere ? 'nie v ' + elsewhere[1] : '' };
 }
 
 function formatStatus(time, place) {
@@ -126,6 +131,7 @@ function nearestFriday(day) {
 /** Kind of a date, from the text in the time row. */
 function dateKind(status) {
   var text = cleanText(status);
+  if (PLAYED_ELSEWHERE.test(text)) return 'game';
   if (/^nebude/i.test(text)) return 'cancelled';
   if (/^ago/i.test(text)) return 'cottage';
   return /^\d{1,2}[:.]\d{2}/.test(text) || !text ? 'game' : 'other';

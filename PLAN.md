@@ -47,6 +47,10 @@ T2 is done and T3.1 to T3.6 are done, both on the test copy.
 | Q16 | Order, log, notes and formatting (docs/DESIGN.md, sections 4 and 6) | Approved. |
 | Q17 | Publish the page (T4), connected to the test copy only? | Yes. |
 | Q18 | Install Firefox on the owner's computer for a test? | No. Firefox stays untested. |
+| Q19 | Does the page work on the owner's phone? | Yes. |
+| Q20 | What does `NEBUDE v MD` mean? | Not in the gym in Mlynská Dolina. The game was played in another gym. |
+| - | Pages | Four topics on separate pages: the nearest Friday with sign-up; names; later dates with one-tap yes or no; admin of dates and places. |
+| - | Nearest Friday | Always shown and always has a column. If there is no game, it says so. |
 | - | Answers | Yes and no are equal and prominent. "Rather yes" and "rather no" are exceptional and must look secondary. |
 | - | Formatting | The sheet's conditional formatting stays, and nothing is recoloured. |
 | - | Sheet | Some people will keep using only the sheet, so everything works on top of it. |

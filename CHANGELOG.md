@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.0 - 2026-12-25
+
+- Split the page into separate pages: the nearest Friday, who plays, later dates with one-tap yes or no, history, admin.
+- "Who plays" also lists people who have not answered yet.
+- `NEBUDE v MD` now means a game in another gym, not a cancelled one.
+
 ## 0.9.0 - 2026-12-25
 
 - Each date shows a large, coloured state: playing, too few people, not playing, and a separate notice of another gym or time.

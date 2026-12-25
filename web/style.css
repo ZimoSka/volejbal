@@ -1,8 +1,8 @@
 * { box-sizing: border-box; }
 body { margin: 0; background: #eef1f4; color: #1c2733; font: 17px/1.4 -apple-system, "Segoe UI", Roboto, Arial, sans-serif; }
-#app { max-width: 1040px; margin: 0 auto; padding: 12px; }
+#app { max-width: 640px; margin: 0 auto; padding: 12px; }
 h1 { font-size: 22px; margin: 0; }
-h2 { font-size: 20px; margin: 0 0 8px; }
+h2 { font-size: 22px; margin: 0 0 10px; }
 h3 { font-size: 15px; margin: 16px 0 4px; color: #51606f; }
 p { margin: 8px 0; }
 ul { list-style: none; margin: 0; padding: 0; }
@@ -11,14 +11,14 @@ button { cursor: pointer; }
 button:disabled { opacity: .55; cursor: default; }
 button:focus, input:focus, select:focus { outline: 3px solid #7fb2f0; outline-offset: 1px; }
 
-header { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 8px; }
-header select { max-width: 62%; }
-nav { display: flex; width: 100%; margin-top: 8px; border-bottom: 1px solid #c5ced7; }
-.tab { border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; }
-.tab.active { border-bottom-color: #1f63b5; font-weight: bold; }
-.tab.right { margin-left: auto; color: #1f63b5; }
+header { display: flex; align-items: center; }
+header select { flex: 1 1 auto; min-width: 0; margin: 0 8px 0 14px; }
+.refresh { font-size: 22px; line-height: 1; padding: 0 12px; }
+nav { display: flex; margin: 10px 0 6px; border-bottom: 1px solid #c5ced7; }
+.tab { flex: 1 1 auto; min-height: 48px; padding: 6px 2px; border: 0; border-bottom: 3px solid transparent; border-radius: 0; background: none; font-size: 16px; }
+.tab.active { border-bottom-color: #1f63b5; color: #1f63b5; font-weight: bold; }
 
-.messages { min-height: 32px; }
+.messages { min-height: 30px; }
 .messages p { margin: 0 0 8px; }
 .info { color: #51606f; }
 .error { background: #fde8e6; color: #8c1d13; border-radius: 8px; padding: 8px 12px; }
@@ -40,8 +40,7 @@ nav { display: flex; width: 100%; margin-top: 8px; border-bottom: 1px solid #c5c
 .banner.changed .detail { font-size: 19px; font-weight: bold; }
 .text-on { color: #1d6b34; font-weight: bold; }
 .text-off { color: #a32a1f; font-weight: bold; }
-.rowchange { margin: 0 0 6px 22px; color: #3d2380; font-weight: bold; font-size: 16px; }
-.place { font-weight: bold; }
+.place { display: block; }
 .substitute { color: #9a4a00; }
 
 /* Yes and no are the normal answers. The two "rather" ones are rare, so they look secondary. */
@@ -51,11 +50,11 @@ nav { display: flex; width: 100%; margin-top: 8px; border-bottom: 1px solid #c5c
 .main .yes { border: 2px solid #1d6b34; color: #1d6b34; }
 .main .no { border: 2px solid #a32a1f; color: #a32a1f; }
 .rare .answer { min-height: 40px; padding: 4px; border-color: #d5dbe1; background: none; color: #51606f; font-size: 15px; }
-.answers .answer.chosen { color: #fff; }
-.answers .answer.yes.chosen { background: #1d6b34; border-color: #1d6b34; }
-.answers .answer.likely.chosen { background: #3f7d2f; border-color: #3f7d2f; }
-.answers .answer.unlikely.chosen { background: #9a4a00; border-color: #9a4a00; }
-.answers .answer.no.chosen { background: #a32a1f; border-color: #a32a1f; }
+button.answer.chosen { color: #fff; }
+button.answer.chosen.yes { background: #1d6b34; border-color: #1d6b34; }
+button.answer.chosen.likely { background: #3f7d2f; border-color: #3f7d2f; }
+button.answer.chosen.unlikely { background: #9a4a00; border-color: #9a4a00; }
+button.answer.chosen.no { background: #a32a1f; border-color: #a32a1f; }
 
 .line { display: flex; flex-wrap: wrap; margin: 8px -4px 0; }
 .line > * { margin: 4px; }
@@ -72,24 +71,18 @@ li.me { background: #eaf2fc; }
 .link { border: 0; background: none; color: #1f63b5; padding: 0 8px; min-height: 36px; text-decoration: underline; }
 .unnamed { color: #51606f; }
 
-.row { padding: 6px 14px; }
-.rowhead { display: flex; align-items: center; }
-.toggle { flex: 1 1 auto; display: flex; align-items: center; border: 0; background: none; padding: 6px 0; text-align: left; }
-.arrow { width: 22px; }
-.state { margin: 0 10px 0 auto; white-space: nowrap; }
-.quick { font-weight: bold; color: #1d6b34; border-color: #1d6b34; }
-.badge { min-width: 62px; text-align: center; font-weight: bold; }
-.badge.yes, .badge.likely { color: #1d6b34; }
-.badge.no, .badge.unlikely { color: #a32a1f; }
-
-.row .admin, .nearest .admin { border-top: 1px dashed #aab5c0; margin-top: 14px; }
-.danger { color: #a32a1f; border-color: #a32a1f; }
+.mynote { margin: 10px 0 0; }
+.dateselect { width: 100%; margin-bottom: 10px; font-weight: bold; }
+.row { display: flex; align-items: center; padding: 8px 12px; }
+.rowdate { flex: 1 1 auto; min-width: 0; border: 0; background: none; padding: 0; text-align: left; }
+.rowdate b, .rowdate span { display: block; }
+.rowchange { color: #3d2380; font-size: 15px; font-weight: bold; }
+.row .answer { flex: 0 0 62px; min-height: 48px; padding: 4px; margin: 0 0 0 8px; font-weight: bold; }
+.row .yes { border: 2px solid #1d6b34; color: #1d6b34; }
+.row .no { border: 2px solid #a32a1f; color: #a32a1f; }
+label { display: block; margin: 12px 0; color: #51606f; font-size: 16px; }
+label input { display: block; width: 100%; margin-top: 4px; color: #1c2733; }
+.primary { background: #1f63b5; border-color: #1f63b5; color: #fff; font-weight: bold; }
+.danger { color: #a32a1f; border-color: #a32a1f; font-weight: bold; }
 .when { flex: 0 0 104px; color: #51606f; }
-.history { background: #fff; border-radius: 12px; padding: 14px; }
-
-@media (min-width: 860px) {
-  main:not(.history) { display: flex; align-items: flex-start; }
-  .nearest { flex: 1 1 50%; margin-right: 14px; }
-  .others { flex: 1 1 50%; }
-}
 button.chosen:disabled { opacity: .85; }
