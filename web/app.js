@@ -290,7 +290,7 @@
   function noteForm(date, me) {
     if (!me || ANSWER_KEYS.indexOf(me.answer) < 0) return null;
     return h('form', { 'class': 'line', onsubmit: function (e) { e.preventDefault(); answer(date, me.answer); } },
-      field('note:' + date.key, me.note, { type: 'text', maxlength: 80, placeholder: 'Poznámka, napr. prídem 15:30', 'aria-label': 'Poznámka' }),
+      field('note:' + date.key, me.note, { type: 'text', maxlength: 80, placeholder: 'Poznámka', 'aria-label': 'Poznámka' }),
       h('button', { type: 'submit', disabled: !!ui.busy }, 'Uložiť'));
   }
 

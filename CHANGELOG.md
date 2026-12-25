@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.7.2 - 2026-12-25
+
+- Page verified against the test copy in Chrome 154 and Edge 159. A write takes about 4 to 6 seconds.
+- Shorter hint in the note field, so it fits on a phone.
+
 ## 0.7.1 - 2026-12-25
 
 - Verified the backend on the test copy of the sheet and fixed what it showed:

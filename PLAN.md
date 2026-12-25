@@ -21,7 +21,7 @@ Approved on 2026-12-25: T1, T2 and T3, with the changes included below. T4 to T7
 | | T3.4 | Guests. |
 | | T3.5 | "História": who signed up or changed something, and when. |
 | | T3.6 | Admin actions, shown only to admin names, also comfortable on a computer screen. |
-| | T3.7 | Test on a phone and in Edge, Chrome and Firefox on a computer. One admin has no smartphone and an unknown browser version, so the page avoids recent browser features. |
+| | T3.7 | Test on a phone and in Edge, Chrome and Firefox on a computer. One admin has no smartphone and an unknown browser version, so the page avoids recent browser features. Done in Chrome and Edge, also at phone width. Left: Firefox, and a real phone, which needs T4. |
 | **T4 Hosting** | T4.1 | Publish the page on GitHub Pages and make it addable to the home screen. |
 | **T5 Trial** | T5.1 | Two or three people use it against the test copy, while others edit that copy by hand. |
 | **T6 Go live** | T6.1 | Back up the live sheet. |
@@ -29,6 +29,8 @@ Approved on 2026-12-25: T1, T2 and T3, with the changes included below. T4 to T7
 | | T6.3 | Short user guide in Slovak. |
 | | T6.4 | Share the link with the group. |
 | **T7 Cottage (`AGO`)** | T7.1 | Last and low priority, used at most twice a year: two columns, one per night, no limit of 12. |
+
+T2 is done and T3.1 to T3.6 are done, both on the test copy.
 
 ## Decisions (2026-12-25)
 
