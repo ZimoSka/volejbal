@@ -12,8 +12,9 @@ Based on a read-only look at the live sheet on 2026-12-25. Items marked *(assump
 | Guest rows | `Host1` to `Host6`. The cell holds `a` plus a name, for example `aJana` or `a Jana`. |
 | Values | Mostly `a`/`A` (yes), `n`/`N` (no), `?` (maybe), sometimes with a note such as `a + Jana`. |
 | `Spolu hráčov` | Counts cells that start with `a`. A cell such as `a + Jana` counts as one person, so someone corrects the total by hand: the formula for 2026-12-25 ends with `+ 2`, and two other dates hold a typed number. |
-| `Nezapisany FICO` | Usually 1. In most weeks `Realita` equals `Spolu hráčov` plus this value, so the real headcount is one higher. |
+| `Nezapisany FICO` | Usually 1. A regular who never signs up or says whether he is coming. |
 | `Log` | An existing script records manual edits: time, value, name, date. |
+| `AGO` columns | A weekend at a cottage with the same group, leaving on Friday after the game. People state whether they come and for one or two nights. Existing values: `a`, `apiatok`, `a + pes`, `a2holikovci`. |
 | Cell notes | On many player cells that contain plain `a`, a number that matches the order of sign-up *(assumption: written by the same script)*. |
 
 **Consequence for substitutes.** The order of sign-up is only partly known today. Of 535 "yes" cells from
@@ -63,6 +64,15 @@ Google's [quotas](https://developers.google.com/apps-script/guides/services/quot
 - Fewer than 8: "Chýbajú N hráči". From 8 to 12: "Hrá sa". Above 12: the extra people are listed as "Náhradníci".
 - A person who signs up in 13th place or later is told at once: "Si náhradník č. N".
 
+An `AGO` date is shown as its own card, "Chata", next to the game on the same day:
+
+```
+| Chata  19. 6. - 21. 6.   Ide 16 |
+| [ Piatok - nedeľa ]             |
+| [ Len piatok ] [ Len sobota ]   |
+| [ Nejdem ] [ ? ]                |
+```
+
 ## 4. Rules
 
 | Topic | Rule |
@@ -79,10 +89,29 @@ Google's [quotas](https://developers.google.com/apps-script/guides/services/quot
 | Guests | Take places in the same order as players. One guest per cell. When all six rows are full, the app says so. |
 | Log | Google [does not run edit triggers](https://developers.google.com/apps-script/guides/triggers) for changes made by a script, so the app writes its own rows to `Log`, marked as coming from the app. |
 | Cancelled date | An admin action writes `NEBUDE` to row 4. Existing sign-ups stay in place, so restoring the date brings them back. |
+| `Nezapisany FICO` | Does not take one of the 12 places, because his attendance cannot be predicted. The 13th person signed up is the first substitute. The app leaves that row alone. |
+| Cottage (`AGO`) | No limit of 12, no minimum and no substitutes. Values written: `a` = both nights, `apiatok` = Friday night only, `asobota` = Saturday night only *(assumption: `a` means both nights; `asobota` is new)*. All start with `a`, so the sheet's count still works. |
+| Admins | People who look after the gym and attendance. They need no Google account: the admin actions run through the app like everything else. Their names are listed in the `app` tab, starting with the owner, who can add others there. |
 | Fewer than 8 | The app only shows a warning. An admin decides. |
 | Adding a date | Weekly Fridays already exist. "Add date" is for extra days: it inserts a column in date order, and must keep the `previous + 7` date formulas correct. |
 
-## 5. Known limits, accepted by design
+## 5. Hosting options
+
+Only the static page needs a host. All free plans below are far larger than this group needs. Checked 2026-12-25.
+
+| Option | Private repository | Notes |
+|---|---|---|
+| **Cloudflare Pages** (recommended) | yes | Publishes on every push. [500 builds a month](https://developers.cloudflare.com/pages/platform/limits). Needs a Cloudflare account. |
+| Firebase Hosting | yes | Uses the owner's Google account, no payment card. [10 GB storage, 360 MB a day](https://firebase.google.com/pricing). Publishing needs a command or a GitHub Action. |
+| GitHub Pages | [paid plan only](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site) | No new account. On the free plan the repository must be public. |
+| Vercel Hobby | yes | [100 GB a month](https://vercel.com/docs/plans/hobby). Needs a Vercel account. |
+| Netlify Free | yes, for a personal repository | [300 credits a month, 15 per release](https://docs.netlify.com/manage/billing/billing-for-credit-based-plans/credit-based-pricing-plans/), so at most 20 releases. The tightest limit here. |
+| Apps Script itself | yes | No host at all, but may fail to open on phones with several Google accounts (section 2). |
+| Owner's own server | yes | Last resort, by the owner's wish. |
+
+The page is plain files, so moving between hosts later means only a new link.
+
+## 6. Known limits, accepted by design
 
 - Anyone with the link can sign up or off as anyone, including as an admin.
 - Two manual entries made between two checks get the same first-seen time. Their order then falls back to the row order.
