@@ -5,12 +5,12 @@ Approved on 2026-12-25: T1, T2 and T3, with the changes included below. T4 to T7
 | # | Subtask | What |
 |---|---|---|
 | **T1 Verify the base** | T1.1 | Done: a private test copy of the sheet exists. The live sheet is not touched until T6. |
-| | T1.A | Read the scripts that already run in the sheet and propose their modernisation as a separate section of the design. Blocked: the source is reachable only through the owner's signed-in browser. |
+| | T1.A | Done: the existing script was read. Findings and the proposed modernisation: [docs/DESIGN.md](docs/DESIGN.md), section 6. |
 | | T1.3 | Prove the riskiest link: a static page reads and writes the test copy through Apps Script, on an iPhone and an Android phone, including one signed in to several Google accounts. |
 | **T2 Backend (Apps Script)** | T2.1 | Read: upcoming dates, status, players, guests, counts. |
 | | T2.2 | Write: yes, rather yes, rather no, no. No protection against other people's edits: the last write wins. |
 | | T2.3 | Guests: add and remove in the Host rows. |
-| | T2.4 | Substitutes from the 13th place. The existing scripts already produce the order, so this follows the result of T1.A. |
+| | T2.4 | Sign-up order and substitutes from the 13th place: modernise the existing script (N1 to N8), waiting for approval. |
 | | T2.5 | Admin: cancel, restore, change the time, add an extra date. |
 | | T2.6 | Tests of the parsing and ordering rules against anonymised samples of real cell values. |
 | **T3 Mobile page** | T3.1 | Name picker, remembered on the phone. |
@@ -42,4 +42,5 @@ Approved on 2026-12-25: T1, T2 and T3, with the changes included below. T4 to T7
 | # | Question | Proposed answer |
 |---|---|---|
 | Q1 | Where will the page be hosted? The owner is considering GitHub or Google. | GitHub Pages. See [docs/DESIGN.md](docs/DESIGN.md), section 5. |
+| Q12 | Do guests take places in the same order as players? | Yes, the sheet already counts them in the total. |
 | Q8 | Does "rather yes" take one of the 12 places? | No. Only a plain yes does. "Rather yes" is listed separately. |

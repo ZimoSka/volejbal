@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.0 - 2026-12-25
+
+- Added an analysis of the existing sheet script and a proposal for its modernisation.
+
 ## 0.3.1 - 2026-12-25
 
 - Hosting comparison now assumes a public repository and real traffic; GitHub Pages is recommended.
