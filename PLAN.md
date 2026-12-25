@@ -64,6 +64,7 @@ T1 to T4, T6.1, T6.3 and T7 to T9 are done. The owner ordered the go-live (T6) w
 | Q25 | E-mails outside the shared sheet? | Yes, in the script's private storage. |
 | Q26 | Sign in with Google (T9) instead of T8.2? | Yes. |
 | Q32 | Move the live script from the Cloud project "Log for Volej" to "volejbal"? | Yes. The old project is in Testing and refused the owner's consent. |
+| Q34 | Switch off the web address of the test copy for good? | Yes. The test sheet and its data stay. |
 | - | Pages | Four topics on separate pages: the nearest Friday with sign-up; names; later dates with one-tap yes or no; admin of dates and places. |
 | - | Nearest Friday | Always shown and always has a column. If there is no game, it says so. |
 | - | Answers | Yes and no are equal and prominent. "Rather yes" and "rather no" are exceptional and must look secondary. |
