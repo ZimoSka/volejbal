@@ -4,6 +4,7 @@
 
 - The admin list has its own tab, `Admini`, that only the owner of the sheet can edit. First admins: Zimo and Milan B.
 - Fixed the list of names staying open on a phone after a choice.
+- The state no longer says "Telocvičňa je k dispozícii" when the game is in another gym.
 
 ## 0.11.0 - 2026-12-25
 

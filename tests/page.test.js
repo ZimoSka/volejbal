@@ -91,7 +91,7 @@ test('page 4: admin cancels, restores, sets a place, adds a date', options, asyn
   await page.getByLabel(/^Miesto/).fill('Karlovka');
   await click('Telocvičňa je k dispozícii');
   await click('Piatok', 'nav');
-  assert.match(await text('main'), /o 16:30[\s\S]*HRÁ SA[\s\S]*Iná telocvičňa: Karlovka · Iný čas: 16:30/);
+  assert.match(await text('main'), /o 16:30[\s\S]*HRÁ SA\s+Hrá sa v inej telocvični a[\s\S]*Iná telocvičňa: Karlovka · Iný čas: 16:30/);
   await click('Admin', 'nav');
   await page.fill('#newDay', '2027-01-05');
   await click('Pridať');

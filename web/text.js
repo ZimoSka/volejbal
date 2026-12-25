@@ -52,11 +52,12 @@ var VolejbalText = (function () {
       return { type: 'off', icon: '✕', title: 'NEHRÁ SA', detail: 'Telocvičňa nie je k dispozícii' + reason };
     }
     if (date.kind === 'cottage') return { type: 'other', icon: '', title: 'CHATA', detail: 'Prihlasuje sa na každú noc zvlášť' };
-    if (date.total >= min) return { type: 'on', icon: '✓', title: 'HRÁ SA', detail: 'Telocvičňa je k dispozícii a hráčov je dosť' };
+    var gym = date.place ? 'Hrá sa v inej telocvični' : 'Telocvičňa je k dispozícii';
+    if (date.total >= min) return { type: 'on', icon: '✓', title: 'HRÁ SA', detail: gym + ' a hráčov je dosť' };
     var missing = min - date.total;
     return {
       type: 'few', icon: '!', title: 'ZATIAĽ MÁLO ĽUDÍ',
-      detail: 'Telocvičňa je k dispozícii, ' + (missing > 1 && missing < 5 ? 'chýbajú ' : 'chýba ') + plural(missing, 'hráč', 'hráči', 'hráčov')
+      detail: gym + ', ' + (missing > 1 && missing < 5 ? 'chýbajú ' : 'chýba ') + plural(missing, 'hráč', 'hráči', 'hráčov')
     };
   }
 
