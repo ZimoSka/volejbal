@@ -29,13 +29,15 @@ function syncSheet(ctx, source, actor, known, noteChange) {
   var grid = repairDates(ctx, readGrid(ctx), before, fixes);
   var now = Date.now();
   var result = diffStates(before, gridCells(grid), now);
+  var lost = lostEntries(ctx, before, grid);
+  result.changes = result.changes.concat(lost);
   markFixes(result.changes, fixes);
   addNoteToLog(result.changes, noteChange);
   if (result.changes.length) {
     appendLog(ctx, grid, result.changes, now, source, actor);
-    renumber(ctx, grid, result.state, changedDates(ctx, result.changes));
+    renumber(ctx, grid, result.state, changedDates(ctx, grid, result.changes));
   }
-  if (result.changes.length || lostDate(before, grid)) writeState(ctx, result.state);
+  if (result.changes.length || lostKeys(before, grid).length) writeState(ctx, result.state);
   return { grid: grid, state: result.state, changes: result.changes };
 }
 
@@ -66,17 +68,32 @@ function syncFromSheet() {
   withLock(function () { syncSheet(openAttendance(), 'tabuľka', ''); });
 }
 
-/** A deleted column leaves no changed cells behind, but the saved state must forget it too. */
-function lostDate(before, grid) {
-  return Object.keys(before[STATUS_NAME] || {}).some(function (key) {
-    return !grid.dates.some(function (date) { return date.key === key; });
-  });
+/** Dates whose column was deleted. They leave no changed cells behind, but the saved state must forget them. */
+function lostKeys(before, grid) {
+  return Object.keys(before[STATUS_NAME] || {}).filter(function (key) { return !hasDate(grid, key); });
 }
 
-function changedDates(ctx, changes) {
+function hasDate(grid, key) {
+  return grid.dates.some(function (date) { return date.key === key; });
+}
+
+/** Log entries for a deleted column. Past dates are left out, so tidying up old columns does not flood the log. */
+function lostEntries(ctx, before, grid) {
+  var from = today(ctx);
+  var changes = [];
+  lostKeys(before, grid).forEach(function (key) {
+    if (key.slice(0, 10) < from) return;
+    Object.keys(before).forEach(function (name) {
+      if (before[name][key]) changes.push({ name: name, dateKey: key, oldValue: before[name][key].value, newValue: 'zmazaný stĺpec' });
+    });
+  });
+  return changes;
+}
+
+function changedDates(ctx, grid, changes) {
   var from = today(ctx);
   var keys = {};
-  changes.forEach(function (change) { if (change.dateKey.slice(0, 10) >= from) keys[change.dateKey] = true; });
+  changes.forEach(function (change) { if (change.dateKey.slice(0, 10) >= from && hasDate(grid, change.dateKey)) keys[change.dateKey] = true; });
   return Object.keys(keys);
 }
 

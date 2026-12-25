@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.11.2 - 2026-12-25
+
+- Answers lost with a deleted column of an upcoming date are now logged.
+- Version 0.11.1 was verified on the test copy, including the cottage and the protected admin tab.
+
 ## 0.11.1 - 2026-12-25
 
 - The admin list has its own tab, `Admini`, that only the owner of the sheet can edit. First admins: Zimo and Milan B.

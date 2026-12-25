@@ -206,3 +206,11 @@ test('the admin list has its own tab that only the owner can edit', () => {
   assert.deepStrictEqual(tab.protection.editors, []);
   assert.deepStrictEqual([...w.get().admins], ['Zimo', 'Milan B.']);
 });
+
+test('answers lost with a deleted column are logged once', () => {
+  const w = world();
+  w.type('P1', D2, 'a'); w.timer();
+  w.main.cells.forEach((r) => r.splice(COL[D2] - 1, 1));
+  w.timer(); w.timer();
+  assert.deepStrictEqual(w.log().slice(1), [['zmazaný stĺpec', 'P1', D2, 'a', 'tabuľka', ''], ['zmazaný stĺpec', 'Termín', D2, '15:00', 'tabuľka', '']]);
+});
