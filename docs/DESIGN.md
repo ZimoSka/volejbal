@@ -14,7 +14,7 @@ Based on a read-only look at the live sheet on 2026-12-25. Items marked *(assump
 | `Spolu hráčov` | Counts cells that start with `a`. A cell such as `a + Jana` counts as one person, so someone corrects the total by hand: the formula for 2026-12-25 ends with `+ 2`, and two other dates hold a typed number. |
 | `Nezapisany FICO` | Usually 1. A regular who never signs up or says whether he is coming. |
 | `Log` | An existing script records manual edits: time, value, name, date. |
-| `AGO` columns | A weekend at a cottage with the same group, leaving on Friday after the game. People state whether they come and for one or two nights. Existing values: `a`, `apiatok`, `a + pes`, `a2holikovci`. |
+| `AGO` columns | A weekend at a cottage with the same group, leaving on Friday after the game. The owner's convention is two columns, one per night. In 2026 each weekend has only one `AGO` column, and people wrote the night into the cell (`apiatok`). |
 | Cell notes | On many player cells that contain plain `a`, a number that matches the order of sign-up *(assumption: written by the same script)*. |
 
 **Consequence for substitutes.** The order of sign-up is only partly known today. Of 535 "yes" cells from
@@ -67,10 +67,11 @@ Google's [quotas](https://developers.google.com/apps-script/guides/services/quot
 An `AGO` date is shown as its own card, "Chata", next to the game on the same day:
 
 ```
-| Chata  19. 6. - 21. 6.   Ide 16 |
-| [ Piatok - nedeľa ]             |
-| [ Len piatok ] [ Len sobota ]   |
-| [ Nejdem ] [ ? ]                |
+| Chata  19. 6. - 21. 6.          |
+| Noc piatok/sobota    Ide 14     |
+|            [ Idem ] [ Nejdem ]  |
+| Noc sobota/nedeľa    Ide 11     |
+|            [ Idem ] [ Nejdem ]  |
 ```
 
 ## 4. Rules
@@ -90,7 +91,7 @@ An `AGO` date is shown as its own card, "Chata", next to the game on the same da
 | Log | Google [does not run edit triggers](https://developers.google.com/apps-script/guides/triggers) for changes made by a script, so the app writes its own rows to `Log`, marked as coming from the app. |
 | Cancelled date | An admin action writes `NEBUDE` to row 4. Existing sign-ups stay in place, so restoring the date brings them back. |
 | `Nezapisany FICO` | Does not take one of the 12 places, because his attendance cannot be predicted. The 13th person signed up is the first substitute. The app leaves that row alone. |
-| Cottage (`AGO`) | No limit of 12, no minimum and no substitutes. Values written: `a` = both nights, `apiatok` = Friday night only, `asobota` = Saturday night only *(assumption: `a` means both nights; `asobota` is new)*. All start with `a`, so the sheet's count still works. |
+| Cottage (`AGO`) | Two adjacent columns, one per night: Friday to Saturday and Saturday to Sunday. The app writes `a` or `n` into each column, so one night or both can be chosen. Each night has its own headcount. No limit of 12, no minimum and no substitutes. A lone `AGO` column, as in 2026, is shown as a single choice. |
 | Admins | People who look after the gym and attendance. They need no Google account: the admin actions run through the app like everything else. Their names are listed in the `app` tab, starting with the owner, who can add others there. |
 | Fewer than 8 | The app only shows a warning. An admin decides. |
 | Adding a date | Weekly Fridays already exist. "Add date" is for extra days: it inserts a column in date order, and must keep the `previous + 7` date formulas correct. |
@@ -99,15 +100,15 @@ An `AGO` date is shown as its own card, "Chata", next to the game on the same da
 
 Only the static page needs a host. All free plans below are far larger than this group needs. Checked 2026-12-25.
 
-| Option | Private repository | Notes |
-|---|---|---|
-| **Cloudflare Pages** (recommended) | yes | Publishes on every push. [500 builds a month](https://developers.cloudflare.com/pages/platform/limits). Needs a Cloudflare account. |
-| Firebase Hosting | yes | Uses the owner's Google account, no payment card. [10 GB storage, 360 MB a day](https://firebase.google.com/pricing). Publishing needs a command or a GitHub Action. |
-| GitHub Pages | [paid plan only](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site) | No new account. On the free plan the repository must be public. |
-| Vercel Hobby | yes | [100 GB a month](https://vercel.com/docs/plans/hobby). Needs a Vercel account. |
-| Netlify Free | yes, for a personal repository | [300 credits a month, 15 per release](https://docs.netlify.com/manage/billing/billing-for-credit-based-plans/credit-based-pricing-plans/), so at most 20 releases. The tightest limit here. |
-| Apps Script itself | yes | No host at all, but may fail to open on phones with several Google accounts (section 2). |
-| Owner's own server | yes | Last resort, by the owner's wish. |
+| Option | Free plan | Private repository | Paid plan, not needed here | Main drawback |
+|---|---|---|---|---|
+| **Cloudflare Pages** (recommended) | [unlimited traffic, 500 builds a month](https://pages.cloudflare.com/) | yes | Pro from $20 a month | needs a Cloudflare account |
+| Firebase Hosting | [10 GB storage, 360 MB a day](https://firebase.google.com/pricing), no payment card | yes | pay as you go: $0.15 per extra GB | publishing needs a command or a GitHub Action |
+| GitHub Pages | [1 GB site, 100 GB a month](https://docs.github.com/pages/getting-started-with-github-pages/github-pages-limits) | [paid plan only](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site) | GitHub Pro, about $4 a month (from a third-party price overview) | public repository on the free plan |
+| Vercel Hobby | [100 GB, 1 million requests a month](https://vercel.com/docs/plans/hobby) | yes | Pro from $20 a month | [pauses when over the limit and does not resume by itself](https://vercel.com/docs/limits/fair-use-guidelines); needs an account |
+| Netlify Free | [300 credits a month; a release costs 15, a GB of traffic 20](https://docs.netlify.com/manage/billing/billing-for-credit-based-plans/credit-based-pricing-plans/) | personal repositories (not confirmed) | [Personal $9, Pro $20 a month](https://www.netlify.com/pricing/) | when credits run out, the site is off until the next month; needs an account |
+| Apps Script itself | [Google's script quotas](https://developers.google.com/apps-script/guides/services/quotas) | yes | none | may fail to open on phones with several Google accounts |
+| Owner's own server | already owned | yes | none | upkeep, certificate and availability are the owner's job; last resort |
 
 The page is plain files, so moving between hosts later means only a new link.
 

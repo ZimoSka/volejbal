@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.2.1 - 2026-12-25
+
+- Cottage weekends use two columns, one per night.
+- Added costs and limits to the hosting comparison.
+
 ## 0.2.0 - 2026-12-25
 
 - Recorded the owner's answers Q2 to Q5.

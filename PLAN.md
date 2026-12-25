@@ -11,8 +11,8 @@ Nothing below has started. Each task needs the owner's approval first. Backgroun
 | | T2.2 | Write: sign up, sign off, maybe. Uses a lock and checks that the cell has not changed since it was read. |
 | | T2.3 | Guests: add and remove in the Host rows. |
 | | T2.4 | Sign-up order and substitutes, including people entered by hand. |
-| | T2.5 | Admin: cancel, restore, change the time, add an extra date. |
-| | T2.6 | Cottage dates (`AGO`): one or two nights, no limit. |
+| | T2.5 | Admin: cancel, restore, change the time, add an extra date or a cottage weekend (two columns). |
+| | T2.6 | Cottage dates (`AGO`): two columns, one per night, no limit of 12. |
 | | T2.7 | Tests of the parsing and ordering rules against anonymised samples of real cell values. |
 | **T3 Mobile page** | T3.1 | Name picker, remembered on the phone. |
 | | T3.2 | Nearest date: buttons, count, player list, substitutes. |
@@ -33,7 +33,7 @@ Nothing below has started. Each task needs the owner's approval first. Backgroun
 |---|---|---|
 | Q2 | Does "Nezapisany FICO" take a place? | No. His attendance cannot be predicted, so he is not counted. |
 | Q3 | Who are the admins? | The owner, plus people who look after the gym and attendance. They have no Google account and need none. |
-| Q4 | What is "AGO"? | A cottage weekend with the same group. The number of people and of nights (one or two) matters. |
+| Q4 | What is "AGO"? | A cottage weekend with the same group. The number of people and of nights (one or two) matters. It uses two columns: Friday to Saturday and Saturday to Sunday. |
 | Q5 | Language | Page and user guide in Slovak. Repository, code, architecture and developer documentation in English. |
 
 ## Open questions
