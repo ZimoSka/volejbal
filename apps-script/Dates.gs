@@ -9,7 +9,7 @@ function repairDates(ctx, grid, state, fixes) {
     grid = readGrid(ctx);
   }
   var friday = nearestFriday(today(ctx));
-  if (grid.dates.some(function (date) { return date.day === friday; })) return grid;
+  if (grid.dates.some(function (date) { return date.day === friday && date.kind !== 'cottage'; })) return grid;
   var status = usualTime(grid.dates.map(function (date) { return date.status; }));
   insertDate(ctx, grid, friday, status);
   fixes.push({ name: STATUS_NAME, dateKey: friday, oldValue: '', newValue: status });
@@ -33,13 +33,12 @@ function repairHeader(ctx, grid, state, fixes) {
   if (broken < 0) return false;
   var previous = grid.dates.filter(function (date) { return date.column <= broken; }).slice(-1)[0];
   if (!previous) return false;
-  // Known dates that the sheet no longer shows: first the deleted ones, then one for each broken column.
+  // Known Fridays that the sheet no longer shows: first the deleted ones, then one for each broken column.
+  // Only the weekly Fridays are formulas, so other dates cannot break.
   var shown = {};
   grid.dates.forEach(function (date) { shown[date.key] = true; });
-  var lost = Object.keys(state[STATUS_NAME] || {}).filter(function (key) { return key > previous.key && !shown[key]; }).sort();
-  var day = (lost[lost.length - count] || '').slice(0, 10);
-  // Only the weekly Fridays are formulas, so anything else would be a mistake.
-  if (!day || nearestFriday(day) !== day) day = nearestFriday(addDays(previous.day, 1));
+  var lost = Object.keys(state[STATUS_NAME] || {}).filter(function (key) { return key > previous.key && !shown[key] && nearestFriday(key.slice(0, 10)) === key; }).sort();
+  var day = lost[lost.length - count] || nearestFriday(addDays(previous.day, 1));
   ctx.sheet.getRange(1, broken + 1).setValue(day);
   fixes.push({ name: STATUS_NAME, dateKey: day, oldValue: header[broken], newValue: 'opravený dátum' });
   return true;

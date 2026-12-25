@@ -34,8 +34,8 @@ function syncSheet(ctx, source, actor, known, noteChange) {
   if (result.changes.length) {
     appendLog(ctx, grid, result.changes, now, source, actor);
     renumber(ctx, grid, result.state, changedDates(ctx, result.changes));
-    writeState(ctx, result.state);
   }
+  if (result.changes.length || lostDate(before, grid)) writeState(ctx, result.state);
   return { grid: grid, state: result.state, changes: result.changes };
 }
 
@@ -64,6 +64,13 @@ function onSheetEdited(e) {
 /** Timer: catches every edit the trigger missed. */
 function syncFromSheet() {
   withLock(function () { syncSheet(openAttendance(), 'tabuľka', ''); });
+}
+
+/** A deleted column leaves no changed cells behind, but the saved state must forget it too. */
+function lostDate(before, grid) {
+  return Object.keys(before[STATUS_NAME] || {}).some(function (key) {
+    return !grid.dates.some(function (date) { return date.key === key; });
+  });
 }
 
 function changedDates(ctx, changes) {

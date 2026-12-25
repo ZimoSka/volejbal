@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.10.2 - 2026-12-25
+
+- The repair of broken dates also ignores extra dates that were deleted earlier.
+- A Friday that has only a cottage column gets its own column for the game.
+- Recorded the approval of T5 to T7.
+
 ## 0.10.1 - 2026-12-25
 
 - Fixed the repair of broken dates: with extra dates in the sheet it wrote a wrong date and moved all later Fridays. Found on the test copy.

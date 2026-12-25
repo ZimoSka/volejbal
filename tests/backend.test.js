@@ -178,3 +178,12 @@ test('the repair is not confused by extra dates typed as plain values', () => {
   w.timer();
   assert.deepStrictEqual(w.get().dates.map((d) => d.key), [D1, D2, '2027-01-12']);
 });
+
+test('the repair ignores extra dates that somebody deleted earlier', () => {
+  const w = world();
+  w.call({ action: 'addDate', actor: 'Zimo', day: '2027-01-12', time: '17:00' });
+  w.main.cells.forEach((r) => { r.splice(6, 1); r.splice(4, 1); }); // the extra date and 1. 1. go at once
+  w.main.cell(1, 5).value = '#REF!';
+  w.timer();
+  assert.deepStrictEqual(w.get().dates.map((d) => d.key), [D1, D2]);
+});

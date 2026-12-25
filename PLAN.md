@@ -1,6 +1,6 @@
 # Plan
 
-Approved on 2026-12-25: T1, T2 and T3, with the changes included below. T4 approved after T3, connected to the test copy. T5 to T7 are not approved yet. Background: [docs/DESIGN.md](docs/DESIGN.md).
+Approved on 2026-12-25: T1, T2 and T3, with the changes included below. T4 to T7 were approved later the same day. The owner sends the link to the testers once the app is ready for real use (T5); T6 follows after their trial. Background: [docs/DESIGN.md](docs/DESIGN.md).
 
 | # | Subtask | What |
 |---|---|---|
