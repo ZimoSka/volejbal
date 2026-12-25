@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.3.0 - 2026-12-25
+
+- Recorded approval of T1 to T3 and the owner's changes: four answers, last write wins, desktop browsers, cottage last.
+- Rewrote the hosting comparison and corrected the Firebase limit.
+
 ## 0.2.1 - 2026-12-25
 
 - Cottage weekends use two columns, one per night.

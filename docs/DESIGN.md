@@ -18,7 +18,7 @@ Based on a read-only look at the live sheet on 2026-12-25. Items marked *(assump
 | Cell notes | On many player cells that contain plain `a`, a number that matches the order of sign-up *(assumption: written by the same script)*. |
 
 **Consequence for substitutes.** The order of sign-up is only partly known today. Of 535 "yes" cells from
-2026-01-09 to 2027-01-15, 399 have any log entry and 316 have an order number. The app needs its own record (section 4).
+2026-01-09 to 2027-01-15, 399 have any log entry and 316 have an order number. The existing scripts have to be read to learn why (plan T1.A).
 
 ## 2. Architecture
 
@@ -30,7 +30,7 @@ phone: static page  --HTTPS-->  Google Apps Script (runs as sheet owner)  -->  G
 
 - **Page:** plain HTML, CSS and JavaScript, no framework and no build step.
 - **Backend:** a separate Apps Script web app that runs as the owner and accepts anyone. The existing script is left alone.
-- **Data:** no database. Attendance lives only in the sheet. One small extra tab, `app`, stores first-seen times and admin names.
+- **Data:** no database. Attendance lives only in the sheet. One small extra tab, `app`, stores the admin names.
 
 **Why not serve the page from Apps Script directly?** It would remove the need for hosting, but a
 [community guide](https://sites.google.com/view/appsscripts/web-apps/solving-issues-on-mobile) describes such pages failing
@@ -48,7 +48,8 @@ Google's [quotas](https://developers.google.com/apps-script/guides/services/quot
 | Piatok 8. 1.  15:00          |   | 15. 1.   3 / 12   [Idem]     |
 |        9 / 12  Hrá sa        |   | 22. 1.   0 / 12   [Idem]     |
 |                              |   | 29. 1.   ZRUŠENÉ             |
-| [ IDEM ] [ NEJDEM ] [ ? ]    |   |                              |
+| [Áno] [Skôr áno]             |
+| [Skôr nie] [Nie]             |   |                              |
 |                              |   +------------------------------+
 | 1. Jana                      |
 | 2. Peter                     |   Admin names also see, per date:
@@ -78,14 +79,13 @@ An `AGO` date is shown as its own card, "Chata", next to the game on the same da
 
 | Topic | Rule |
 |---|---|
-| Reading a cell | Ignore case and surrounding spaces. Starts with `a` = yes, starts with `n` = no, starts with `?` = maybe, empty = no answer. Anything else is shown as written and not counted. This is the sheet's own rule, except that the sheet does not ignore a leading space. |
+| Reading a cell | Ignore case and surrounding spaces. Starts with `a` = yes, starts with `n` = no, starts with `?` = undecided, empty = no answer. Anything else is shown as written and not counted. This is the sheet's own rule, except that the sheet does not ignore a leading space. |
 | Headcount shown | The value of `Spolu hráčov`, so the app and the sheet always agree, including corrections made by hand. If it is higher than the number of names, the difference is shown as "+2 bez mena". |
-| Writing a cell | `a`, `n` or `?` for players, `a <name>` for guests. Removing a guest clears the cell. |
-| Overwriting a note | If the current cell has extra text, such as `a + Jana`, the app asks before replacing it. |
+| Answers | `a` = yes, `?a` = rather yes, `?n` = rather no, `n` = no. The two uncertain values start with `?`, so the sheet does not count them (Q8). An old plain `?` is shown as undecided. |
+| Writing a cell | One of the values above for players, `a <name>` for guests. Removing a guest clears the cell. |
 | Finding the cell | Row by the name in column A, column by position plus its date. Never by a fixed address, because rows and columns get inserted. |
-| Simultaneous edits | Writes take a script lock. If the cell changed since the page was loaded, the write is refused and the page reloads. |
-| Sign-up order | The `app` tab stores when each "yes" was first seen. The app records its own writes immediately. Manual entries are picked up when anyone opens the page and by a timer. Signing off loses the place. |
-| Existing entries at launch | Ordered by the log, then by the order number in the cell note, then by row. |
+| Simultaneous edits | No protection, by the owner's decision. The last write wins. |
+| Sign-up order | The existing scripts already number the sign-ups. How the app uses that is decided after their source has been read (plan T1.A). |
 | Substitutes | Everyone after 12th place in that order. They may still come and rotate. When someone signs off, the first substitute moves up. |
 | Guests | Take places in the same order as players. One guest per cell. When all six rows are full, the app says so. |
 | Log | Google [does not run edit triggers](https://developers.google.com/apps-script/guides/triggers) for changes made by a script, so the app writes its own rows to `Log`, marked as coming from the app. |
@@ -98,23 +98,25 @@ An `AGO` date is shown as its own card, "Chata", next to the game on the same da
 
 ## 5. Hosting options
 
-Only the static page needs a host. All free plans below are far larger than this group needs. Checked 2026-12-25.
+Only the static page needs a host. Checked 2026-12-25.
 
-| Option | Free plan | Private repository | Paid plan, not needed here | Main drawback |
-|---|---|---|---|---|
-| **Cloudflare Pages** (recommended) | [unlimited traffic, 500 builds a month](https://pages.cloudflare.com/) | yes | Pro from $20 a month | needs a Cloudflare account |
-| Firebase Hosting | [10 GB storage, 360 MB a day](https://firebase.google.com/pricing), no payment card | yes | pay as you go: $0.15 per extra GB | publishing needs a command or a GitHub Action |
-| GitHub Pages | [1 GB site, 100 GB a month](https://docs.github.com/pages/getting-started-with-github-pages/github-pages-limits) | [paid plan only](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site) | GitHub Pro, about $4 a month (from a third-party price overview) | public repository on the free plan |
-| Vercel Hobby | [100 GB, 1 million requests a month](https://vercel.com/docs/plans/hobby) | yes | Pro from $20 a month | [pauses when over the limit and does not resume by itself](https://vercel.com/docs/limits/fair-use-guidelines); needs an account |
-| Netlify Free | [300 credits a month; a release costs 15, a GB of traffic 20](https://docs.netlify.com/manage/billing/billing-for-credit-based-plans/credit-based-pricing-plans/) | personal repositories (not confirmed) | [Personal $9, Pro $20 a month](https://www.netlify.com/pricing/) | when credits run out, the site is off until the next month; needs an account |
-| Apps Script itself | [Google's script quotas](https://developers.google.com/apps-script/guides/services/quotas) | yes | none | may fail to open on phones with several Google accounts |
-| Owner's own server | already owned | yes | none | upkeep, certificate and availability are the owner's job; last resort |
+| Option | Free with a private repository | Free limit | When exceeded |
+|---|---|---|---|
+| **Cloudflare Workers static assets** (recommended) | yes | [asset requests unlimited](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations), [3,000 build minutes a month](https://developers.cloudflare.com/workers/ci-cd/builds/limits-and-pricing/) | new versions wait *(assumption)* |
+| Firebase Hosting | yes | [10 GB storage, 10 GB transfer a month](https://firebase.google.com/docs/hosting/usage-quotas-pricing.md.txt); the price list shows the same limit as 360 MB a day | site off until the next month |
+| GitHub Pages | [no](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site) | [1 GB site, 100 GB a month](https://docs.github.com/pages/getting-started-with-github-pages/github-pages-limits) | soft limit |
+| Vercel Hobby | yes | [100 GB a month](https://vercel.com/docs/plans/hobby) | [may be paused, does not resume by itself](https://vercel.com/docs/limits/fair-use-guidelines) |
+| Netlify Free | personal repositories only | [300 credits; a release costs 15, a GB 20](https://docs.netlify.com/manage/billing/billing-for-credit-based-plans/credit-based-pricing-plans/) | site off until the next period |
+| Apps Script itself | yes | [script quotas](https://developers.google.com/apps-script/guides/services/quotas) | may not open on phones with several Google accounts |
+| Owner's own server | yes | none | last resort, by the owner's wish |
+
+Estimated need, deliberately high: 40 people x 5 visits a day x 30 days x 0.2 MB = 1.2 GB a month.
+Cloudflare [recommends Workers](https://developers.cloudflare.com/pages/) over its older Pages product for new static sites.
 
 The page is plain files, so moving between hosts later means only a new link.
 
 ## 6. Known limits, accepted by design
 
 - Anyone with the link can sign up or off as anyone, including as an admin.
-- Two manual entries made between two checks get the same first-seen time. Their order then falls back to the row order.
 - The app needs an internet connection.
 - A companion written as `a + Jana` is counted only if someone corrects the total by hand, as today. In the app, a companion is added as a separate guest, so no correction is needed.
