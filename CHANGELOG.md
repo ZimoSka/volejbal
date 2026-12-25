@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.8.0 - 2026-12-25
+
+- Yes and no are the main answers. "Rather yes" and "rather no" are smaller, secondary buttons.
+- The page is published on GitHub Pages after every change (T4), connected to the test copy only.
+- Added an icon, so the page can be added to the home screen.
+
 ## 0.7.2 - 2026-12-25
 
 - Page verified against the test copy in Chrome 154 and Edge 159. A write takes about 4 to 6 seconds.

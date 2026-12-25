@@ -7,7 +7,9 @@
   'use strict';
 
   var T = VolejbalText;
-  var ANSWER_KEYS = ['yes', 'likely', 'unlikely', 'no'];
+  var MAIN_ANSWERS = ['yes', 'no'];
+  var RARE_ANSWERS = ['likely', 'unlikely'];
+  var ANSWER_KEYS = MAIN_ANSWERS.concat(RARE_ANSWERS);
   var TIMEOUT_MS = 40000;
   var root = document.getElementById('app');
 
@@ -273,12 +275,16 @@
         h('span', {}, h('b', { 'class': date.total >= ui.data.min ? 'good' : 'low' }, T.gameState(date.total, ui.data.min)), h('br'),
           T.time(date.status) ? 'Začiatok ' + T.time(date.status) : date.status)),
       myPlace(me),
-      h('div', { 'class': 'answers', role: 'group', 'aria-label': 'Prídeš?' }, ANSWER_KEYS.map(function (key) {
+      h('div', { role: 'group', 'aria-label': 'Prídeš?' }, answerRow(MAIN_ANSWERS, 'main'), answerRow(RARE_ANSWERS, 'rare')),
+      noteForm(date, me), lists(date), guestForm(date), isAdmin() && admin(date));
+
+    function answerRow(keys, className) {
+      return h('div', { 'class': 'answers ' + className }, keys.map(function (key) {
         /* The tapped answer is highlighted at once; Google needs a few seconds to save it. */
         var chosen = ui.pending && ui.pending.date === date.key ? ui.pending.answer === key : !!me && me.answer === key;
         return button(T.ANSWERS[key], 'answer ' + key + (chosen ? ' chosen' : ''), function () { answer(date, key); }, { 'aria-pressed': chosen ? 'true' : 'false' });
-      })),
-      noteForm(date, me), lists(date), guestForm(date), isAdmin() && admin(date));
+      }));
+    }
   }
 
   function myPlace(me) {

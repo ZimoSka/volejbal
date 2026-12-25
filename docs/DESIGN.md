@@ -48,8 +48,8 @@ Google's [quotas](https://developers.google.com/apps-script/guides/services/quot
 | Piatok 8. 1.  15:00          |   | 15. 1.   3 / 12   [Idem]     |
 |        9 / 12  Hrá sa        |   | 22. 1.   0 / 12   [Idem]     |
 |                              |   | 29. 1.   ZRUŠENÉ             |
-| [Áno] [Skôr áno]             |
-| [Skôr nie] [Nie]             |   |                              |
+| [   ÁNO   ] [   NIE   ]      |
+|  skôr áno    skôr nie        |   |                              |
 |                              |   +------------------------------+
 | 1. Jana                      |
 | 2. Peter                     |   Admin names also see, per date:

@@ -7,7 +7,7 @@ const path = require('path');
 const { Sheet, loadBackend } = require('./fake-sheets');
 
 const WEB = path.join(__dirname, '..', 'web');
-const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css' };
+const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png' };
 const NAMES = ['Zimo', 'Jana', 'Peter', 'Karol', 'Eva', 'Ivan', 'Lucia', 'Marek', 'Tomáš', 'Nina', 'Oto', 'Filip', 'Dana', 'Rudo', 'Soňa'];
 
 /** Weekly dates from 2027-01-01; "today" is 2026-12-28. entries: [[name, column index, value]] */

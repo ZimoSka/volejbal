@@ -32,13 +32,18 @@ nav { display: flex; width: 100%; margin-top: 8px; border-bottom: 1px solid #c5c
 .place { font-weight: bold; }
 .substitute { color: #9a4a00; }
 
-.answers { display: flex; flex-wrap: wrap; margin: 8px -4px 4px; }
-.answer { flex: 1 1 40%; margin: 4px; min-height: 52px; font-weight: bold; }
-.answer.chosen { color: #fff; }
-.answer.yes.chosen { background: #1d6b34; border-color: #1d6b34; }
-.answer.likely.chosen { background: #3f7d2f; border-color: #3f7d2f; }
-.answer.unlikely.chosen { background: #9a4a00; border-color: #9a4a00; }
-.answer.no.chosen { background: #a32a1f; border-color: #a32a1f; }
+/* Yes and no are the normal answers. The two "rather" ones are rare, so they look secondary. */
+.answers { display: flex; margin: 8px -4px 0; }
+.answer { flex: 1 1 40%; margin: 0 4px; }
+.main .answer { min-height: 60px; font-size: 20px; font-weight: bold; }
+.main .yes { border: 2px solid #1d6b34; color: #1d6b34; }
+.main .no { border: 2px solid #a32a1f; color: #a32a1f; }
+.rare .answer { min-height: 40px; padding: 4px; border-color: #d5dbe1; background: none; color: #51606f; font-size: 15px; }
+.answers .answer.chosen { color: #fff; }
+.answers .answer.yes.chosen { background: #1d6b34; border-color: #1d6b34; }
+.answers .answer.likely.chosen { background: #3f7d2f; border-color: #3f7d2f; }
+.answers .answer.unlikely.chosen { background: #9a4a00; border-color: #9a4a00; }
+.answers .answer.no.chosen { background: #a32a1f; border-color: #a32a1f; }
 
 .line { display: flex; flex-wrap: wrap; margin: 8px -4px 0; }
 .line > * { margin: 4px; }

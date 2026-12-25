@@ -1,6 +1,6 @@
 # Plan
 
-Approved on 2026-12-25: T1, T2 and T3, with the changes included below. T4 to T7 will be discussed after T3. Background: [docs/DESIGN.md](docs/DESIGN.md).
+Approved on 2026-12-25: T1, T2 and T3, with the changes included below. T4 approved after T3, connected to the test copy. T5 to T7 are not approved yet. Background: [docs/DESIGN.md](docs/DESIGN.md).
 
 | # | Subtask | What |
 |---|---|---|
@@ -45,5 +45,8 @@ T2 is done and T3.1 to T3.6 are done, both on the test copy.
 | Q11 | Repository | Public, the same repository with its history. |
 | Q12 | Guests | Always substitutes, as if they signed up last. |
 | Q16 | Order, log, notes and formatting (docs/DESIGN.md, sections 4 and 6) | Approved. |
+| Q17 | Publish the page (T4), connected to the test copy only? | Yes. |
+| Q18 | Install Firefox on the owner's computer for a test? | No. Firefox stays untested. |
+| - | Answers | Yes and no are equal and prominent. "Rather yes" and "rather no" are exceptional and must look secondary. |
 | - | Formatting | The sheet's conditional formatting stays, and nothing is recoloured. |
 | - | Sheet | Some people will keep using only the sheet, so everything works on top of it. |
