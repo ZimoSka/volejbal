@@ -169,3 +169,12 @@ test('dates broken by a deleted column are repaired without losing anyone', () =
   assert.strictEqual(w.date(w.get(), D2).players[0].name, 'P1');
   assert.ok(w.log().slice(1).every((row) => row[4] === 'automaticky'));
 });
+
+test('the repair is not confused by extra dates typed as plain values', () => {
+  const w = world();
+  w.call({ action: 'addDate', actor: 'Zimo', day: '2027-01-12', time: '17:00' });
+  w.main.cells.forEach((r) => r.splice(4, 1)); // the column of 1. 1. is deleted, the extra date keeps its value
+  w.main.cell(1, 5).value = '#REF!';
+  w.timer();
+  assert.deepStrictEqual(w.get().dates.map((d) => d.key), [D1, D2, '2027-01-12']);
+});

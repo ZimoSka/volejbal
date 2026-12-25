@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.10.1 - 2026-12-25
+
+- Fixed the repair of broken dates: with extra dates in the sheet it wrote a wrong date and moved all later Fridays. Found on the test copy.
+
 ## 0.10.0 - 2026-12-25
 
 - Split the page into separate pages: the nearest Friday, who plays, later dates with one-tap yes or no, history, admin.
