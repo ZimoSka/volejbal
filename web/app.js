@@ -371,7 +371,8 @@
   function welcome() {
     return h('section', { 'class': 'card' }, h('h2', {}, 'Kto si?'),
       VOLEJBAL_GOOGLE_CLIENT && [googleBox, h('p', { 'class': 'or' }, 'alebo')],
-      h('p', {}, 'Vyber svoje meno. Toto zariadenie si ho zapamätá.'), nameSelect());
+      h('p', {}, 'Vyber svoje meno. Toto zariadenie si ho zapamätá.'), nameSelect(),
+      h('p', { 'class': 'small' }, h('a', { href: 'sukromie.html' }, 'Ochrana súkromia')));
   }
 
   /* The nearest Friday, also when nobody plays. The backend makes sure it exists. */

@@ -88,3 +88,6 @@ label input { display: block; width: 100%; margin-top: 4px; color: #1c2733; }
 button.chosen:disabled { opacity: .85; }
 .or { text-align: center; color: #51606f; }
 form > label { margin: 10px 0 -4px; }
+.plain { list-style: disc; padding-left: 20px; }
+.plain li { display: list-item; border: 0; padding: 3px 0; }
+.small { font-size: 15px; margin-top: 16px; }

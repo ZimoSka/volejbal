@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.12.2 - 2026-12-25
+
+- Added a privacy page, which Google requires before the sign-in can be published.
+- Go-live (T6) started: backup done, installation stopped. The live script belongs to an older Google Cloud project whose consent screen is in Testing and refuses everybody. Its original manifest is being restored.
+
 ## 0.12.1 - 2026-12-25
 
 - A damaged Google token is refused with a clear message.
