@@ -30,6 +30,12 @@ class Sheet {
   getRange(r, c, h = 1, w = 1) { return new Range(this, r, c, h, w); }
   getDataRange() { return this.getRange(1, 1, Math.max(1, this.getLastRow()), Math.max(1, this.getLastColumn())); }
   clearContents() { this.cells = []; }
+  getProtections() { return this.protection ? [this.protection] : []; }
+  /** Like Google: after protect() everybody who can edit the file is still an editor, until removed. */
+  protect() {
+    const p = this.protection = { editors: ['everybody'], setDescription: () => p, getEditors: () => p.editors.slice(), removeEditors: (list) => { p.editors = p.editors.filter((e) => !list.includes(e)); } };
+    return p;
+  }
   hideSheet() { this.hidden = true; return this; }
   isRowHiddenByUser(r) { return this.hiddenRows.has(r); }
   insertColumnBefore(c) { this.cells.forEach((row) => { while (row.length < c - 1) row.push(new Cell()); row.splice(c - 1, 0, new Cell()); }); }
@@ -78,6 +84,7 @@ function loadBackend(sheets, clock) {
   const book = {
     getSheetByName: (name) => sheets.find((s) => s.name === name) || null,
     insertSheet: (name) => { const s = new Sheet(name); sheets.push(s); return s; },
+    deleteSheet: (sheet) => { sheets.splice(sheets.indexOf(sheet), 1); },
     getNumSheets: () => sheets.length,
     getSpreadsheetTimeZone: () => 'Europe/Paris'
   };
@@ -89,7 +96,7 @@ function loadBackend(sheets, clock) {
   };
   let locked = false;
   const context = vm.createContext({
-    SpreadsheetApp: { getActiveSpreadsheet: () => book, flush: () => {} },
+    SpreadsheetApp: { getActiveSpreadsheet: () => book, ProtectionType: { SHEET: 'SHEET' }, flush: () => {} },
     LockService: { getScriptLock: () => ({ waitLock: () => { if (locked) throw new Error('Nested lock'); locked = true; }, releaseLock: () => { locked = false; } }) },
     CacheService: { getScriptCache: () => ({ get: (k) => cache.get(k) || null, put: (k, v) => cache.set(k, v) }) },
     ScriptApp: { getProjectTriggers: () => triggers.slice(), deleteTrigger: (t) => triggers.splice(triggers.indexOf(t), 1), newTrigger: builder },

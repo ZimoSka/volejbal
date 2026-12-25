@@ -13,9 +13,21 @@ function prepareTabs(ctx) {
   if (!log.getRange(1, 1).getValue()) log.getRange(1, 1, 1, 5).setValues([['Datum', 'User', 'co zapisal', 'Prihlaseny', 'Termín']]);
   log.getRange(1, 6, 1, LOG_COLUMNS.length).setValues([LOG_COLUMNS]);
   if (!ctx.book.getSheetByName(STATE_TAB)) ctx.book.insertSheet(STATE_TAB, ctx.book.getNumSheets()).hideSheet();
-  if (!ctx.book.getSheetByName(SETTINGS_TAB)) {
-    ctx.book.insertSheet(SETTINGS_TAB, ctx.book.getNumSheets()).getRange(1, 1, 2, 1).setValues([['Admini'], ['Zimo']]);
+  prepareAdminTab(ctx);
+}
+
+/** The list of admins. Everybody can read it, only the owner of the sheet can change it. */
+function prepareAdminTab(ctx) {
+  var tab = ctx.book.getSheetByName(ADMIN_TAB);
+  if (!tab) {
+    tab = ctx.book.insertSheet(ADMIN_TAB, ctx.book.getNumSheets());
+    tab.getRange(1, 1, 3, 1).setValues([['Admini'], ['Zimo'], ['Milan B.']]);
   }
+  var old = ctx.book.getSheetByName('app');
+  if (old) ctx.book.deleteSheet(old);
+  if (tab.getProtections(SpreadsheetApp.ProtectionType.SHEET).length) return;
+  var protection = tab.protect().setDescription('Zoznam adminov mení iba vlastník tabuľky');
+  protection.removeEditors(protection.getEditors());
 }
 
 /** Existing sign-ups keep the order of their current numbers; those without one follow in row order. */

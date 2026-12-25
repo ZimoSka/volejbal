@@ -98,7 +98,7 @@ function addCottage(ctx, grid, request) {
 }
 
 function readAdmins(ctx) {
-  var tab = ctx.book.getSheetByName(SETTINGS_TAB);
+  var tab = ctx.book.getSheetByName(ADMIN_TAB);
   return tab.getRange(1, 1, tab.getLastRow(), 1).getDisplayValues().slice(1)
     .map(function (row) { return cleanText(row[0]); }).filter(String);
 }

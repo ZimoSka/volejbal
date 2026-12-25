@@ -58,13 +58,13 @@
         save('volejbal.data', data);
       }
       if (done) done();
-      if (ui.data && currentPage().load && !ui.history) currentPage().load(); else draw();
+      if (ui.data && currentPage().load && !ui.history) currentPage().load(); else drawWhenFree();
     }, function (error) {
       ui.busy = '';
       ui.pending = null;
       ui.failed = true;
       ui.message = T.error(error.message);
-      draw();
+      drawWhenFree();
     });
   }
 
@@ -109,6 +109,18 @@
     return h('button', attributes, label);
   }
 
+  function openSelect() {
+    var active = document.activeElement;
+    return active && active.tagName === 'SELECT' ? active : null;
+  }
+
+  /* For data that arrive on their own: waits while the user is choosing from a list. */
+  function drawWhenFree() {
+    var list = openSelect();
+    if (!list) return draw();
+    list.addEventListener('blur', function () { setTimeout(draw, 0); });
+  }
+
   /* An input whose text survives a redraw. */
   function field(key, initial, attributes) {
     var value = ui.drafts[key] === undefined ? initial : ui.drafts[key];
@@ -117,7 +129,17 @@
     return h('input', all);
   }
 
+  /*
+   * A phone shows the options in its own window. If the list is redrawn or gets focus while that window
+   * is open, the window stays on the screen. So the choice first closes it, and only then the page changes.
+   */
   function select(attributes, options, chosen) {
+    var onchange = attributes.onchange;
+    attributes.onchange = function (e) {
+      var event = { target: { value: e.target.value } };
+      e.target.blur();
+      setTimeout(function () { onchange(event); }, 0);
+    };
     var node = h('select', attributes, options.map(function (option) {
       return h('option', { value: option[0] }, option[1]);
     }));
@@ -238,7 +260,8 @@
     }
     root.innerHTML = '';
     add(root, content);
-    if (focused && document.getElementById(focused)) document.getElementById(focused).focus();
+    var again = focused && document.getElementById(focused);
+    if (again && again.tagName !== 'SELECT') again.focus();
   }
 
   function messages() {
@@ -499,7 +522,7 @@
 
   document.addEventListener('visibilitychange', function () {
     var typing = document.activeElement && document.activeElement.tagName === 'INPUT';
-    if (!document.hidden && !typing && !currentPage().load) refresh();
+    if (!document.hidden && !typing && !openSelect() && !currentPage().load) refresh();
   });
   window.addEventListener('hashchange', function () {
     window.scrollTo(0, 0);

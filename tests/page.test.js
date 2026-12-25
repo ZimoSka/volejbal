@@ -132,3 +132,17 @@ test('cottage: an admin adds it, everyone answers for each night', options, asyn
   await page.locator('.rowdate >> nth=2').click();
   assert.match(await text('.lists'), /Idú\s+Zimo/);
 });
+
+test('lists of options: closed after a choice, not redrawn while open', options, async (t) => {
+  const { page, as } = await open(t, createWorld(SAMPLE));
+  await as('Jana');
+  assert.notStrictEqual(await page.evaluate(() => document.activeElement.tagName), 'SELECT');
+  await page.route('**/api', async (route) => { await new Promise((r) => setTimeout(r, 500)); await route.continue(); });
+  await page.reload();
+  await page.focus('#me');
+  await page.evaluate(() => { document.getElementById('me').marked = true; });
+  await page.waitForTimeout(900);
+  assert.strictEqual(await page.evaluate(() => document.getElementById('me').marked), true);
+  await page.evaluate(() => document.activeElement.blur());
+  await page.waitForFunction(() => !document.querySelector('.info') && !document.getElementById('me').marked);
+});

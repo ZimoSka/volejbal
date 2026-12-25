@@ -13,4 +13,4 @@ The sheet stays the only source of attendance data and can still be edited by ha
 - `web/`: the page, plain files without a build step. `node tests/dev-server.js` runs it on made-up data.
 - `tests/`: run with `node --test tests/*.test.js` (Node 22; the page tests need Playwright and are skipped without it)
 
-The repository contains no passwords, e-mail addresses or sheet ID. The admin list lives in the `app` tab of the sheet.
+The repository contains no passwords, e-mail addresses or sheet ID. The admin list lives in the protected `Admini` tab of the sheet.

@@ -29,7 +29,7 @@ phone: static page  --HTTPS-->  Google Apps Script (runs as sheet owner)  -->  G
 
 - **Page:** plain HTML, CSS and JavaScript, no framework and no build step.
 - **Backend:** a web app in the same Apps Script project that is already attached to the sheet. It runs as the owner and accepts anyone. Manual edits and the app then share one set of rules (section 6).
-- **Data:** no database. Attendance lives only in the sheet. One small extra tab, `app`, stores the admin names.
+- **Data:** no database. Attendance lives only in the sheet. One small extra tab, `Admini`, stores the admin names; only the owner can edit it.
 
 **Why not serve the page from Apps Script directly?** Google [does not support](https://developers.google.com/apps-script/guide_troubleshooting)
 being signed in to several Google accounts at once for Apps Script web apps, and players may be. The static page therefore
@@ -88,7 +88,7 @@ A cottage (`AGO`) column is one night. It is listed on "Ďalšie" with its own y
 | Cancelled date | An admin action writes `NEBUDE` to row 4. Existing sign-ups stay in place, so restoring the date brings them back. |
 | `Nezapisany FICO` | Does not take one of the 12 places, because his attendance cannot be predicted. The 13th person signed up is the first substitute. The app leaves that row alone. |
 | Cottage (`AGO`) | An admin adds it for a Friday: two columns, Friday to Saturday and Saturday to Sunday, next to the game. Each night has its own headcount, counted by the app from the names. No limit of 12, no minimum, no order and no substitutes. The total formula of these columns skips row 4, where `AGO` itself would count as a person. |
-| Admins | People who look after the gym and attendance. They need no Google account: the admin actions run through the app like everything else. Their names are listed in the `app` tab, starting with the owner, who can add others there. |
+| Admins | People who look after the gym and attendance. They need no Google account: the admin actions run through the app like everything else. Their names are listed in the `Admini` tab, which only the owner of the sheet can edit. |
 | Fewer than 8 | The app only shows a warning. An admin decides. |
 | Another gym or time | An admin sets both in one step. Row 4 then holds the time and the place, `17:00 Karlovka`. The time stays first, because the total also counts cells of row 4 that start with "a". The usual time is the most frequent one in row 4. |
 | `NEBUDE v MD` | The game is on, but not in the usual gym (MD = Mlynská Dolina). Shown as another gym, place not known. |

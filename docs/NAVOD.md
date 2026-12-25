@@ -44,7 +44,7 @@ Kto sa kedy prihlásil, odhlásil alebo niečo zmenil.
 
 ## Admin
 
-Záložku vidia iba admini. Ich mená sú v hárku `app` v tabuľke.
+Záložku vidia iba admini. Ich mená sú v hárku `Admini` v tabuľke, ktorý môže meniť iba vlastník tabuľky.
 
 - **Uložiť čas a miesto:** miesto vyplň, iba ak sa hrá inde.
 - **Nehrá sa:** telocvičňa nie je k dispozícii. Prihlásení ostanú zapísaní, takže termín sa dá obnoviť.

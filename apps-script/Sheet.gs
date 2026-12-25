@@ -3,7 +3,7 @@
 var ATTENDANCE_TAB = 'zapis sa a nic nemaz';
 var LOG_TAB = 'Log';
 var STATE_TAB = 'app_stav';
-var SETTINGS_TAB = 'app';
+var ADMIN_TAB = 'Admini';
 var STATUS_ROW = 4;
 var FIRST_PERSON_ROW = 5;
 var FIRST_DATE_COLUMN = 4;

@@ -198,3 +198,11 @@ test('cottage: two nights, no order, right total, the game stays', () => {
   const night = w.date(data, '2027-01-09');
   assert.deepStrictEqual([night.total, night.players[0].order, w.date(data, D2).total], [1, null, 0]);
 });
+
+test('the admin list has its own tab that only the owner can edit', () => {
+  const w = world();
+  w.setup();
+  const tab = w.sheets.find((s) => s.name === 'Admini');
+  assert.deepStrictEqual(tab.protection.editors, []);
+  assert.deepStrictEqual([...w.get().admins], ['Zimo', 'Milan B.']);
+});

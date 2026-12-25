@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.11.1 - 2026-12-25
+
+- The admin list has its own tab, `Admini`, that only the owner of the sheet can edit. First admins: Zimo and Milan B.
+- Fixed the list of names staying open on a phone after a choice.
+
 ## 0.11.0 - 2026-12-25
 
 - Cottage weekends (T7): an admin adds two nights, everyone answers for each night.
