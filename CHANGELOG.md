@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.3.1 - 2026-12-25
+
+- Hosting comparison now assumes a public repository and real traffic; GitHub Pages is recommended.
+- Documented the multiple Google accounts limitation of Apps Script pages.
+- Removed personal references before publication.
+
 ## 0.3.0 - 2026-12-25
 
 - Recorded approval of T1 to T3 and the owner's changes: four answers, last write wins, desktop browsers, cottage last.

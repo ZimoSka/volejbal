@@ -6,7 +6,7 @@ Approved on 2026-12-25: T1, T2 and T3, with the changes included below. T4 to T7
 |---|---|---|
 | **T1 Verify the base** | T1.1 | Done: a private test copy of the sheet exists. The live sheet is not touched until T6. |
 | | T1.A | Read the scripts that already run in the sheet and propose their modernisation as a separate section of the design. Blocked: the source is reachable only through the owner's signed-in browser. |
-| | T1.3 | Prove the riskiest link: a static page reads and writes the test copy through Apps Script, on an iPhone and an Android phone, including one signed in to several Google accounts. If it fails, use the fallback in the design. |
+| | T1.3 | Prove the riskiest link: a static page reads and writes the test copy through Apps Script, on an iPhone and an Android phone, including one signed in to several Google accounts. |
 | **T2 Backend (Apps Script)** | T2.1 | Read: upcoming dates, status, players, guests, counts. |
 | | T2.2 | Write: yes, rather yes, rather no, no. No protection against other people's edits: the last write wins. |
 | | T2.3 | Guests: add and remove in the Host rows. |
@@ -31,14 +31,15 @@ Approved on 2026-12-25: T1, T2 and T3, with the changes included below. T4 to T7
 
 | # | Question | Decision |
 |---|---|---|
-| Q2 | Does "Nezapisany FICO" take a place? | No. His attendance cannot be predicted, so he is not counted. |
+| Q2 | Does the regular who never signs up take a place? | No, he is not counted. |
 | Q3 | Who are the admins? | The owner, plus people who look after the gym and attendance. They have no Google account and need none. |
 | Q4 | What is "AGO"? | A cottage weekend with the same group. The number of people and of nights (one or two) matters. It uses two columns: Friday to Saturday and Saturday to Sunday. |
 | Q5 | Language | Page and user guide in Slovak. Repository, code, architecture and developer documentation in English. |
+| - | Repository visibility | Public, without player names or a link to the sheet. |
 
 ## Open questions
 
 | # | Question | Proposed answer |
 |---|---|---|
-| Q1 | Where will the page be hosted? | Cloudflare, free plan. See [docs/DESIGN.md](docs/DESIGN.md), section 5. |
+| Q1 | Where will the page be hosted? The owner is considering GitHub or Google. | GitHub Pages. See [docs/DESIGN.md](docs/DESIGN.md), section 5. |
 | Q8 | Does "rather yes" take one of the 12 places? | No. Only a plain yes does. "Rather yes" is listed separately. |

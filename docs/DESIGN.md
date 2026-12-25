@@ -12,7 +12,7 @@ Based on a read-only look at the live sheet on 2026-12-25. Items marked *(assump
 | Guest rows | `Host1` to `Host6`. The cell holds `a` plus a name, for example `aJana` or `a Jana`. |
 | Values | Mostly `a`/`A` (yes), `n`/`N` (no), `?` (maybe), sometimes with a note such as `a + Jana`. |
 | `Spolu hráčov` | Counts cells that start with `a`. A cell such as `a + Jana` counts as one person, so someone corrects the total by hand: the formula for 2026-12-25 ends with `+ 2`, and two other dates hold a typed number. |
-| `Nezapisany FICO` | Usually 1. A regular who never signs up or says whether he is coming. |
+| Row below the total | Marks a regular who plays without signing up. Not part of the total. |
 | `Log` | An existing script records manual edits: time, value, name, date. |
 | `AGO` columns | A weekend at a cottage with the same group, leaving on Friday after the game. The owner's convention is two columns, one per night. In 2026 each weekend has only one `AGO` column, and people wrote the night into the cell (`apiatok`). |
 | Cell notes | On many player cells that contain plain `a`, a number that matches the order of sign-up *(assumption: written by the same script)*. |
@@ -32,9 +32,10 @@ phone: static page  --HTTPS-->  Google Apps Script (runs as sheet owner)  -->  G
 - **Backend:** a separate Apps Script web app that runs as the owner and accepts anyone. The existing script is left alone.
 - **Data:** no database. Attendance lives only in the sheet. One small extra tab, `app`, stores the admin names.
 
-**Why not serve the page from Apps Script directly?** It would remove the need for hosting, but a
-[community guide](https://sites.google.com/view/appsscripts/web-apps/solving-issues-on-mobile) describes such pages failing
-to open on phones signed in to several Google accounts. It stays the fallback if T1.3 fails.
+**Why not serve the page from Apps Script directly?** Google [does not support](https://developers.google.com/apps-script/guide_troubleshooting)
+being signed in to several Google accounts at once for Apps Script web apps, and players may be. The static page therefore
+calls Apps Script with `credentials: "omit"`, so no Google account is involved. Another developer
+[reports](https://groups.google.com/g/google-apps-script-community/c/I434-HY6kLw) that this approach solved the problem. T1.3 verifies it here.
 
 Google's [quotas](https://developers.google.com/apps-script/guides/services/quotas) (30 simultaneous executions per user,
 6 minutes per execution) are far above what a group of this size needs.
@@ -52,11 +53,11 @@ Google's [quotas](https://developers.google.com/apps-script/guides/services/quot
 | [Skôr nie] [Nie]             |   |                              |
 |                              |   +------------------------------+
 | 1. Jana                      |
-| 2. Peter                     |   Admin names also see, per date:
-| 3. Eva (hosť)          [x]   |   [Zrušiť] [Obnoviť] [Čas]
+| 2. Adam                      |   Admin names also see, per date:
+| 3. Nina (hosť)         [x]   |   [Zrušiť] [Obnoviť] [Čas]
 | ...                          |   and [+ Termín]
 | Náhradníci                   |
-| 13. Karol                    |
+| 13. Oto                      |
 | [+ Pridať hosťa]             |
 +------------------------------+
 ```
@@ -90,7 +91,7 @@ An `AGO` date is shown as its own card, "Chata", next to the game on the same da
 | Guests | Take places in the same order as players. One guest per cell. When all six rows are full, the app says so. |
 | Log | Google [does not run edit triggers](https://developers.google.com/apps-script/guides/triggers) for changes made by a script, so the app writes its own rows to `Log`, marked as coming from the app. |
 | Cancelled date | An admin action writes `NEBUDE` to row 4. Existing sign-ups stay in place, so restoring the date brings them back. |
-| `Nezapisany FICO` | Does not take one of the 12 places, because his attendance cannot be predicted. The 13th person signed up is the first substitute. The app leaves that row alone. |
+| Regular who does not sign up | Not counted. The 13th person signed up is the first substitute. The app leaves that row alone. |
 | Cottage (`AGO`) | Two adjacent columns, one per night: Friday to Saturday and Saturday to Sunday. The app writes `a` or `n` into each column, so one night or both can be chosen. Each night has its own headcount. No limit of 12, no minimum and no substitutes. A lone `AGO` column, as in 2026, is shown as a single choice. |
 | Admins | People who look after the gym and attendance. They need no Google account: the admin actions run through the app like everything else. Their names are listed in the `app` tab, starting with the owner, who can add others there. |
 | Fewer than 8 | The app only shows a warning. An admin decides. |
@@ -100,18 +101,17 @@ An `AGO` date is shown as its own card, "Chata", next to the game on the same da
 
 Only the static page needs a host. Checked 2026-12-25.
 
-| Option | Free with a private repository | Free limit | When exceeded |
+| Option | Free with a public repository | Free limit | Verdict |
 |---|---|---|---|
-| **Cloudflare Workers static assets** (recommended) | yes | [asset requests unlimited](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations), [3,000 build minutes a month](https://developers.cloudflare.com/workers/ci-cd/builds/limits-and-pricing/) | new versions wait *(assumption)* |
-| Firebase Hosting | yes | [10 GB storage, 10 GB transfer a month](https://firebase.google.com/docs/hosting/usage-quotas-pricing.md.txt); the price list shows the same limit as 360 MB a day | site off until the next month |
-| GitHub Pages | [no](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site) | [1 GB site, 100 GB a month](https://docs.github.com/pages/getting-started-with-github-pages/github-pages-limits) | soft limit |
-| Vercel Hobby | yes | [100 GB a month](https://vercel.com/docs/plans/hobby) | [may be paused, does not resume by itself](https://vercel.com/docs/limits/fair-use-guidelines) |
-| Netlify Free | personal repositories only | [300 credits; a release costs 15, a GB 20](https://docs.netlify.com/manage/billing/billing-for-credit-based-plans/credit-based-pricing-plans/) | site off until the next period |
-| Apps Script itself | yes | [script quotas](https://developers.google.com/apps-script/guides/services/quotas) | may not open on phones with several Google accounts |
+| **GitHub Pages** (recommended) | [yes](https://docs.github.com/en/pages/getting-started-with-github-pages/creating-a-github-pages-site) | [1 GB site, 100 GB a month](https://docs.github.com/pages/getting-started-with-github-pages/github-pages-limits) | no new account, publishes on push |
+| Firebase Hosting | yes | [10 GB storage, 10 GB transfer a month](https://firebase.google.com/docs/hosting/usage-quotas-pricing.md.txt); the price list shows the same limit as 360 MB a day | runner-up, uses the owner's Google account |
+| Cloudflare Workers static assets | yes | [asset requests unlimited](https://developers.cloudflare.com/workers/static-assets/billing-and-limitations) | needs a new account |
+| Vercel Hobby | yes | [100 GB a month](https://vercel.com/docs/plans/hobby) | needs a new account |
+| Netlify Free | yes | [300 credits; a release costs 15](https://docs.netlify.com/manage/billing/billing-for-credit-based-plans/credit-based-pricing-plans/) | needs a new account, about 19 releases a month |
+| Apps Script itself | yes | [script quotas](https://developers.google.com/apps-script/guides/services/quotas) | rejected: several Google accounts (section 2) |
 | Owner's own server | yes | none | last resort, by the owner's wish |
 
-Estimated need, deliberately high: 40 people x 5 visits a day x 30 days x 0.2 MB = 1.2 GB a month.
-Cloudflare [recommends Workers](https://developers.cloudflare.com/pages/) over its older Pages product for new static sites.
+Expected traffic: 20 people x 1 visit a week x 0.2 MB = about 17 MB a month, far below every limit.
 
 The page is plain files, so moving between hosts later means only a new link.
 
