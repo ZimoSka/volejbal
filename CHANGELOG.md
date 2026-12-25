@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.11.3 - 2026-12-25
+
+- Added the proposal of admin verification (T8) to the plan.
+
 ## 0.11.2 - 2026-12-25
 
 - Answers lost with a deleted column of an upcoming date are now logged.

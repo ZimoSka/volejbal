@@ -29,6 +29,11 @@ Approved on 2026-12-25: T1, T2 and T3, with the changes included below. T4 to T7
 | | T6.3 | Short user guide in Slovak. |
 | | T6.4 | Share the link with the group. |
 | **T7 Cottage (`AGO`)** | T7.1 | Last and low priority, used at most twice a year: two columns, one per night, no limit of 12. |
+| **T8 Admin verification** (proposed, waits for Q23 and Q24; before T6) | T8.1 | The backend decides who is an admin. Every admin action needs a key; the chosen name alone is not enough. |
+| | T8.2 | The owner is verified by Google once per device, on a script page that recognises the owner's account. The device then keeps a key. |
+| | T8.3 | Other admins enter a password. Several wrong attempts lock the entry for a while. |
+| | T8.4 | The owner sets and cancels passwords on the Admin page. Only a salted hash is stored, in the script's private properties, never in the sheet or the repository. |
+| | T8.5 | Tests, deployment to the test copy, check on a phone. |
 
 T1 to T4, T6.3 and T7 are done on the test copy. Next is T5, the trial. The owner sends the link to the testers.
 
