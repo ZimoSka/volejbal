@@ -6,6 +6,7 @@ const http = require('http');
 const path = require('path');
 const { Sheet, loadBackend } = require('./fake-sheets');
 
+const PASSWORD = 'skusobne heslo';
 const WEB = path.join(__dirname, '..', 'web');
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png' };
 const NAMES = ['Zimo', 'Jana', 'Peter', 'Karol', 'Eva', 'Ivan', 'Lucia', 'Marek', 'Tomáš', 'Nina', 'Oto', 'Filip', 'Dana', 'Rudo', 'Soňa'];
@@ -23,6 +24,7 @@ function createWorld(entries = [], status = {}) {
   const clock = { now: new Date(2026, 11, 28, 9, 0).getTime() };
   const { context } = loadBackend([main, new Sheet('Log')], clock);
   context.setup();
+  context.savePassword('Zimo', PASSWORD);
   const type = (name, index, value) => {
     clock.now += 60000;
     main.cell(rows.findIndex((row) => row[0] === name) + 1, 4 + index).value = value;
@@ -41,7 +43,7 @@ function createServer(world) {
       return;
     }
     const name = path.basename(request.url.split('?')[0]) || 'index.html';
-    if (name === 'config.js') { response.setHeader('Content-Type', 'text/javascript'); response.end("var VOLEJBAL_API = '/api';"); return; }
+    if (name === 'config.js') { response.setHeader('Content-Type', 'text/javascript'); response.end("var VOLEJBAL_API = '/api'; var VOLEJBAL_GOOGLE_CLIENT = 'test-client';"); return; }
     const file = path.join(WEB, name);
     if (!fs.existsSync(file)) { response.statusCode = 404; response.end(); return; }
     response.setHeader('Content-Type', TYPES[path.extname(file)] + '; charset=utf-8');
@@ -51,5 +53,5 @@ function createServer(world) {
 
 const SAMPLE = NAMES.slice(1, 14).map((name) => [name, 0, 'a']).concat([['Karol', 0, 'a?, prídem 15:30'], ['Rudo', 0, 'n'], ['Host1 meno do pozn.', 0, 'a Miro (Eva)'], ['Jana', 1, 'a'], ['Peter', 1, 'a + Hana'], ['Eva', 1, 'n?'], ['Ivan', 1, '?']]);
 
-module.exports = { createWorld, createServer, SAMPLE };
+module.exports = { PASSWORD, createWorld, createServer, SAMPLE };
 if (require.main === module) createServer(createWorld(SAMPLE, { 2: 'NEBUDE', 3: 'AGO' })).listen(8080, () => console.log('http://localhost:8080'));

@@ -1,5 +1,6 @@
 // Minimal in-memory stand-in for the Google services the backend uses.
 'use strict';
+const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
@@ -81,6 +82,7 @@ class Range {
 function loadBackend(sheets, clock) {
   const triggers = [];
   const cache = new Map();
+  const properties = new Map();
   const book = {
     getSheetByName: (name) => sheets.find((s) => s.name === name) || null,
     insertSheet: (name) => { const s = new Sheet(name); sheets.push(s); return s; },
@@ -98,17 +100,36 @@ function loadBackend(sheets, clock) {
   const context = vm.createContext({
     SpreadsheetApp: { getActiveSpreadsheet: () => book, ProtectionType: { SHEET: 'SHEET' }, flush: () => {} },
     LockService: { getScriptLock: () => ({ waitLock: () => { if (locked) throw new Error('Nested lock'); locked = true; }, releaseLock: () => { locked = false; } }) },
-    CacheService: { getScriptCache: () => ({ get: (k) => cache.get(k) || null, put: (k, v) => cache.set(k, v) }) },
+    CacheService: { getScriptCache: () => ({ get: (k) => cache.get(k) || null, put: (k, v) => cache.set(k, v), remove: (k) => cache.delete(k) }) },
+    PropertiesService: { getScriptProperties: () => ({ getProperty: (k) => properties.get(k) || null, setProperty: (k, v) => properties.set(k, v), deleteProperty: (k) => properties.delete(k) }) },
     ScriptApp: { getProjectTriggers: () => triggers.slice(), deleteTrigger: (t) => triggers.splice(triggers.indexOf(t), 1), newTrigger: builder },
     ContentService: { MimeType: { JSON: 'json' }, createTextOutput: (text) => ({ text, setMimeType() { return this; } }) },
-    Utilities: { formatDate: (d) => isoDay(d) }
+    Session: { getEffectiveUser: () => ({ getEmail: () => 'Owner@example.com' }) },
+    UrlFetchApp: { fetch: () => ({ getContentText: () => JSON.stringify({ keys: [GOOGLE.jwk] }) }) },
+    Utilities: {
+      DigestAlgorithm: { SHA_256: 'sha256' }, computeDigest: (name, text) => [...new Int8Array(crypto.createHash(name).update(text).digest())],
+      base64DecodeWebSafe: (text) => [...new Int8Array(Buffer.from(text, 'base64url'))], newBlob: (bytes) => ({ getDataAsString: () => Buffer.from(bytes).toString('utf8') }),
+      formatDate: (d) => isoDay(d), getUuid: () => crypto.randomUUID(), Charset: { UTF_8: 'utf8' },
+      computeHmacSha256Signature: (text, key) => crypto.createHmac('sha256', key).update(text).digest(),
+      base64EncodeWebSafe: (bytes) => bytes.toString('base64url')
+    }
   });
   const dir = path.join(__dirname, '..', 'apps-script');
   fs.readdirSync(dir).filter((f) => f.endsWith('.gs')).forEach((f) => vm.runInContext(fs.readFileSync(path.join(dir, f), 'utf8'), context, { filename: f }));
   // The backend must see the test's clock and the same Date class as the fake cells.
   class FakeDate extends Date { constructor(...a) { if (a.length) super(...a); else super(clock.now); } static now() { return clock.now; } static [Symbol.hasInstance](v) { return Object.prototype.toString.call(v) === '[object Date]'; } }
   context.Date = FakeDate;
-  return { context, triggers };
+  context.GOOGLE_CLIENT_ID = GOOGLE.clientId;
+  return { context, triggers, properties, cache };
 }
 
-module.exports = { Sheet, loadBackend };
+/** Stands in for Google: signs tokens the way Google does. */
+const pair = crypto.generateKeyPairSync('rsa', { modulusLength: 2048 });
+const GOOGLE = { clientId: 'test-client', jwk: { ...pair.publicKey.export({ format: 'jwk' }), kid: 'k1' } };
+function googleToken(claims, header = {}) {
+  const encode = (value) => Buffer.from(JSON.stringify(value)).toString('base64url');
+  const text = encode({ alg: 'RS256', kid: 'k1', ...header }) + '.' + encode({ iss: 'https://accounts.google.com', aud: GOOGLE.clientId, email_verified: true, exp: 4102444800, ...claims });
+  return text + '.' + crypto.sign('sha256', Buffer.from(text), pair.privateKey).toString('base64url');
+}
+
+module.exports = { googleToken, Sheet, loadBackend };

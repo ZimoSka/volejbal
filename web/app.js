@@ -15,7 +15,7 @@
 
   var ui = {
     data: load('volejbal.data'), me: load('volejbal.name') || '',
-    who: '', managed: '', noteOpen: '', drafts: {}, busy: '', pending: null, message: '', failed: false, history: null, filter: { player: '', date: '' }
+    key: load('volejbal.key'), accounts: null, who: '', managed: '', noteOpen: '', drafts: {}, busy: '', pending: null, message: '', failed: false, history: null, filter: { player: '', date: '' }
   };
 
   /* ---------- storage and server ---------- */
@@ -53,6 +53,12 @@
       ui.failed = false;
       if (request.action === 'history') {
         ui.history = data.entries;
+      } else if (request.action === 'login') {
+        setKey({ name: request.actor, key: data.key });
+      } else if (request.action === 'googleLogin') {
+        welcomePerson(data);
+      } else if (data.accounts) {
+        ui.accounts = data.accounts;
       } else {
         ui.data = data;
         save('volejbal.data', data);
@@ -63,16 +69,25 @@
       ui.busy = '';
       ui.pending = null;
       ui.failed = true;
+      if (error.message === 'NEED_LOGIN') setKey(null);
       ui.message = T.error(error.message);
       drawWhenFree();
     });
   }
 
   function change(action, fields, done) {
-    var request = { action: action, actor: ui.me };
+    var request = { action: action, actor: ui.me, key: hasKey() ? ui.key.key : undefined };
     Object.keys(fields).forEach(function (key) { request[key] = fields[key]; });
     send(request, 'Ukladám…', done);
   }
+
+  /* The key proves that this device belongs to an admin. The backend checks it with every admin action. */
+  function setKey(key) {
+    ui.key = key;
+    save('volejbal.key', key);
+  }
+
+  function hasKey() { return !!ui.key && ui.key.name === ui.me; }
 
   function refresh() { send({ action: 'overview' }, 'Aktualizujem…'); }
 
@@ -221,6 +236,64 @@
     change('addCottage', { day: ui.drafts.cottageDay }, function () { delete ui.drafts.cottageDay; });
   }
 
+  /* ---------- sign in with Google ---------- */
+
+  var googleBox = document.createElement('div');
+
+  function startGoogle() {
+    if (!VOLEJBAL_GOOGLE_CLIENT) return;
+    var script = document.createElement('script');
+    script.src = 'https://accounts.google.com/gsi/client';
+    script.async = true;
+    script.onload = function () {
+      var google = window.google.accounts.id;
+      google.initialize({
+        client_id: VOLEJBAL_GOOGLE_CLIENT, auto_select: true,
+        callback: function (answer) { send({ action: 'googleLogin', credential: answer.credential }, 'Overujem účet Google…'); }
+      });
+      google.renderButton(googleBox, { type: 'standard', theme: 'outline', size: 'large', text: 'signin_with', locale: 'sk' });
+      /* Google offers the account on its own only to somebody the page does not know yet. */
+      if (!ui.me) google.prompt();
+    };
+    document.head.appendChild(script);
+  }
+
+  function welcomePerson(person) {
+    if (!person.name) {
+      ui.message = 'Tento účet Google zatiaľ nie je v zozname. Vyber si meno, alebo požiadaj vlastníka tabuľky, aby ho pridal.';
+      return;
+    }
+    ui.me = person.name;
+    ui.drafts = {};
+    save('volejbal.name', person.name);
+    setKey(person);
+  }
+
+  function setAccount(name) {
+    var draft = 'account:' + name;
+    if (ui.drafts[draft] === undefined) return;
+    change('setAccount', { name: name, email: ui.drafts[draft].trim() }, function () {
+      delete ui.drafts[draft];
+      ui.message = 'Uložené: ' + name;
+    });
+  }
+
+  function login() {
+    var password = ui.drafts.password || '';
+    delete ui.drafts.password;
+    if (password) change('login', { password: password });
+  }
+
+  function setPassword(name) {
+    var draft = 'password:' + name;
+    var password = ui.drafts[draft] || '';
+    if (!password && !window.confirm('Zrušiť heslo, ktoré má ' + name + '?')) return;
+    change('setPassword', { name: name, password: password }, function () {
+      delete ui.drafts[draft];
+      ui.message = password ? 'Heslo je nastavené: ' + name : 'Heslo je zrušené: ' + name;
+    });
+  }
+
   function chooseName(name) {
     ui.me = name;
     ui.drafts = {};
@@ -297,6 +370,7 @@
 
   function welcome() {
     return h('section', { 'class': 'card' }, h('h2', {}, 'Kto si?'),
+      VOLEJBAL_GOOGLE_CLIENT && [googleBox, h('p', { 'class': 'or' }, 'alebo')],
       h('p', {}, 'Vyber svoje meno. Toto zariadenie si ho zapamätá.'), nameSelect());
   }
 
@@ -458,11 +532,44 @@
   /* ---------- page 4: admin of dates and places ---------- */
 
   function adminPage() {
+    if (!hasKey()) return loginForm();
     var date = pick(ui.managed);
     return h('main', {},
       h('section', { 'class': 'card' }, h('h2', {}, 'Termín a miesto'),
         dateSelect('managed', date, function (key) { ui.managed = key; }), banner(date), date.kind !== 'cottage' && terms(date)),
-      newDate(), newCottage());
+      newDate(), newCottage(), ui.me === ui.data.admins[0] && [accounts(), passwords()],
+      h('p', {}, button('Odhlásiť admina na tomto zariadení', 'link', function () { setKey(null); draw(); })));
+  }
+
+  function loginForm() {
+    return h('main', { 'class': 'card' }, h('h2', {}, 'Overenie admina'),
+      VOLEJBAL_GOOGLE_CLIENT && [googleBox, h('p', { 'class': 'or' }, 'alebo')],
+      h('p', {}, 'Zadaj svoje heslo. Toto zariadenie si ťa zapamätá.'),
+      h('form', { 'class': 'line', onsubmit: function (e) { e.preventDefault(); login(); } },
+        field('password', '', { type: 'password', autocomplete: 'current-password', 'aria-label': 'Heslo' }),
+        h('button', { type: 'submit', 'class': 'primary', disabled: !!ui.busy }, 'Overiť')));
+  }
+
+  function accounts() {
+    return h('section', { 'class': 'card' }, h('h2', {}, 'Účty Google'),
+      h('p', {}, 'Kto sa prihlási cez Google s týmto e-mailom, nemusí si vyberať meno. E-maily vidíš iba ty.'),
+      !ui.accounts ? button('Zobraziť účty', '', function () { change('accounts', {}); }) : ui.data.names.map(function (name) {
+        return h('form', { onsubmit: function (e) { e.preventDefault(); setAccount(name); } },
+          h('label', {}, name), h('div', { 'class': 'line' },
+            field('account:' + name, ui.accounts[name] || '', { type: 'text', inputmode: 'email', autocapitalize: 'none', autocomplete: 'off', placeholder: 'e-mail', 'aria-label': 'E-mail: ' + name }),
+            h('button', { type: 'submit', disabled: !!ui.busy }, 'Uložiť')));
+      }));
+  }
+
+  function passwords() {
+    return h('section', { 'class': 'card' }, h('h2', {}, 'Heslá adminov'),
+      h('p', {}, 'Aspoň 8 znakov. Zmena odhlási všetky zariadenia daného admina. Prázdne pole heslo zruší.'),
+      ui.data.admins.map(function (name) {
+        return h('form', { onsubmit: function (e) { e.preventDefault(); setPassword(name); } },
+          h('label', {}, name), h('div', { 'class': 'line' },
+            field('password:' + name, '', { type: 'password', autocomplete: 'new-password', 'aria-label': 'Nové heslo: ' + name }),
+            h('button', { type: 'submit', disabled: !!ui.busy }, 'Uložiť heslo')));
+      }));
   }
 
   function terms(date) {
@@ -528,5 +635,6 @@
     window.scrollTo(0, 0);
     if (ui.data && currentPage().load) currentPage().load(); else draw();
   });
+  startGoogle();
   refresh();
 })();

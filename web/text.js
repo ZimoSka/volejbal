@@ -8,6 +8,15 @@ var VolejbalText = (function () {
   var ERRORS = {
     GUESTS_FULL: 'Všetky miesta pre hostí sú obsadené.',
     ADMIN_ONLY: 'Toto môže urobiť iba admin.',
+    GOOGLE_FAILED: 'Google prihlásenie sa nepodarilo overiť. Skús to znova.',
+    INVALID_EMAIL: 'Toto nie je platná e-mailová adresa.',
+    EMAIL_USED: 'Tento e-mail už má v tabuľke niekto iný.',
+    WRONG_PASSWORD: 'Nesprávne heslo.',
+    NO_PASSWORD: 'Heslo ešte nemáš nastavené. Nastaví ti ho vlastník tabuľky.',
+    LOCKED: 'Príliš veľa zlých pokusov. Skús to znova o 15 minút.',
+    NEED_LOGIN: 'Najprv sa over ako admin.',
+    OWNER_ONLY: 'Heslá mení iba vlastník tabuľky.',
+    SHORT_PASSWORD: 'Heslo musí mať aspoň 8 znakov.',
     NOT_FRIDAY: 'Chata sa začína v piatok. Vyber piatkový dátum.',
     DATE_EXISTS: 'Tento termín už v tabuľke je.',
     NETWORK: 'Nepodarilo sa spojiť s tabuľkou. Skontroluj internet a skús to znova.'

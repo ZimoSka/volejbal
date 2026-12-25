@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert');
-const { Sheet, loadBackend } = require('./fake-sheets');
+const { googleToken, Sheet, loadBackend } = require('./fake-sheets');
 
 const MAIN = 'zapis sa a nic nemaz';
 const PEOPLE = Array.from({ length: 14 }, (_, i) => 'P' + (i + 1));
@@ -19,18 +19,19 @@ function world({ fill } = {}) {
   const sheets = [main, new Sheet('Log', [['Datum', 'User', 'co zapisal', 'Prihlaseny', '']])];
   if (fill) fill(main);
   const clock = { now: day('2026-12-28').getTime() };
-  const { context, triggers } = loadBackend(sheets, clock);
+  const { context, triggers, properties, cache } = loadBackend(sheets, clock);
   context.setup();
   const row = (name) => main.cells.findIndex((r) => r[0] && r[0].value === name) + 1;
   return {
-    main, clock, triggers, sheets, total,
+    main, clock, triggers, properties, cache, context, sheets, total,
     type(name, date, value) { clock.now += 60000; main.cell(row(name), COL[date]).value = value; },
     note: (name, date) => main.cell(row(name), COL[date]).note,
     value: (name, date) => main.cell(row(name), COL[date]).value,
     timer: () => context.syncFromSheet(),
     edited: () => context.onSheetEdited({ range: main.getRange(1, 1) }),
     log: () => sheets[1].cells.slice(1).map((r) => r.slice(2, 8).map((c) => c.value)),
-    call(request) { clock.now += 60000; const r = JSON.parse(context.doPost({ postData: { contents: JSON.stringify(request) } }).text); if (!r.ok) throw new Error(r.error); return r.data; },
+    /** Zimo's device is signed in, everybody else's only when the test sends a key. */
+    call(request) { clock.now += 60000; if (request.actor === 'Zimo' && request.key === undefined) request = { ...request, key: context.issueKey('Zimo') }; const r = JSON.parse(context.doPost({ postData: { contents: JSON.stringify(request) } }).text); if (!r.ok) throw new Error(r.error); return r.data; },
     get: () => JSON.parse(context.doGet().text).data,
     date(data, key) { return data.dates.find((d) => d.key === key); },
     setup: () => context.setup()
@@ -213,4 +214,76 @@ test('answers lost with a deleted column are logged once', () => {
   w.main.cells.forEach((r) => r.splice(COL[D2] - 1, 1));
   w.timer(); w.timer();
   assert.deepStrictEqual(w.log().slice(1), [['zmazaný stĺpec', 'P1', D2, 'a', 'tabuľka', ''], ['zmazaný stĺpec', 'Termín', D2, '15:00', 'tabuľka', '']]);
+});
+
+test('admin actions need a key, the name alone is not enough', () => {
+  const w = world({ fill: (m) => { m.cell(6, 1).value = 'Milan B.'; } });
+  const cancel = (actor, key) => w.call({ action: 'setStatus', actor, key, date: D2, status: 'NEBUDE' });
+  assert.throws(() => cancel('Zimo', ''), /NEED_LOGIN/);
+  assert.throws(() => cancel('Milan B.', w.context.issueKey('Zimo')), /NEED_LOGIN/);
+  assert.throws(() => cancel('Zimo', w.context.issueKey('Zimo') + 'x'), /NEED_LOGIN/);
+  assert.throws(() => cancel('P2', w.context.issueKey('P2')), /ADMIN_ONLY/);
+  assert.strictEqual(w.date(w.get(), D2).kind, 'game');
+  w.call({ action: 'answer', actor: 'P2', player: 'P2', date: D2, answer: 'yes' });
+});
+
+test('password: set by the owner, remembered by the device, cancelled by a change', () => {
+  const w = world({ fill: (m) => { m.cell(6, 1).value = 'Milan B.'; } });
+  const enter = (password) => w.call({ action: 'login', actor: 'Milan B.', password }).key;
+  const set = (password, actor = 'Zimo', key) => w.call({ action: 'setPassword', actor, key, name: 'Milan B.', password });
+  const cancel = (key) => w.call({ action: 'setStatus', actor: 'Milan B.', key, date: D2, status: 'NEBUDE' });
+  assert.throws(() => enter('čokoľvek'), /NO_PASSWORD/);
+  assert.throws(() => set('krátke'), /SHORT_PASSWORD/);
+  set('dlhé heslo');
+  assert.ok(![...w.properties.values()].some((v) => v.includes('dlhé heslo')));
+  assert.ok(!w.sheets.some((s) => s.cells.some((r) => r.some((c) => String(c.value).includes('dlhé heslo')))));
+  const key = enter('dlhé heslo');
+  cancel(key);
+  assert.throws(() => set('moje vlastné', 'Milan B.', key), /OWNER_ONLY/);
+  set('nové heslo 2');
+  assert.throws(() => cancel(key), /NEED_LOGIN/);
+  const second = enter('nové heslo 2');
+  w.clock.now += 181 * 24 * 3600 * 1000;
+  assert.throws(() => cancel(second), /NEED_LOGIN/);
+});
+
+test('five wrong passwords lock the name, also for the right one', () => {
+  const w = world({ fill: (m) => { m.cell(6, 1).value = 'Milan B.'; } });
+  w.call({ action: 'setPassword', actor: 'Zimo', name: 'Milan B.', password: 'dlhé heslo' });
+  const enter = (password) => w.call({ action: 'login', actor: 'Milan B.', password });
+  for (let i = 0; i < 5; i++) assert.throws(() => enter('zle'), /WRONG_PASSWORD/);
+  assert.throws(() => enter('dlhé heslo'), /LOCKED/);
+  w.cache.clear(); // 15 minutes later
+  assert.ok(enter('dlhé heslo').key);
+});
+
+test('Google account: the owner is known from setup, others from the private table', () => {
+  const w = world();
+  const enter = (claims, header) => w.call({ action: 'googleLogin', credential: googleToken(claims, header) });
+  const owner = enter({ sub: '1', email: 'owner@example.com' });
+  assert.strictEqual(owner.name, 'Zimo');
+  w.call({ action: 'setStatus', actor: 'Zimo', key: owner.key, date: D2, status: 'NEBUDE' });
+  assert.strictEqual(enter({ sub: '2', email: 'pavel.novy@gmail.com' }).name, '');
+  w.call({ action: 'setAccount', actor: 'Zimo', name: 'P2', email: 'PavelNovy@gmail.com' });
+  assert.strictEqual(enter({ sub: '2', email: 'pavel.novy@gmail.com' }).name, 'P2');
+  assert.strictEqual(enter({ sub: '3', email: 'pavel.novy@gmail.com' }).name, '');
+  assert.strictEqual(w.call({ action: 'accounts', actor: 'Zimo' }).accounts.P2, 'pavelnovy@gmail.com');
+  assert.throws(() => w.call({ action: 'accounts', actor: 'P2' }), /ADMIN_ONLY/);
+  assert.throws(() => w.call({ action: 'setAccount', actor: 'Zimo', name: 'P3', email: 'pavelnovy@gmail.com' }), /EMAIL_USED/);
+  assert.ok(!JSON.stringify(w.get()).includes('@'));
+  assert.ok(!w.sheets.some((s) => s.cells.some((r) => r.some((c) => String(c.value).includes('@')))));
+});
+
+test('forged or foreign Google tokens are refused', () => {
+  const w = world();
+  const good = { sub: '1', email: 'owner@example.com' };
+  const refused = (credential) => assert.throws(() => w.call({ action: 'googleLogin', credential }), /GOOGLE_FAILED/);
+  refused(googleToken({ ...good, aud: 'another-page' }));
+  refused(googleToken({ ...good, exp: 1000 }));
+  refused(googleToken({ ...good, iss: 'https://example.com' }));
+  refused(googleToken({ ...good, email_verified: false }));
+  refused(googleToken(good, { alg: 'none' }));
+  const [head, , signature] = googleToken({ sub: '9', email: 'x@example.com' }).split('.');
+  refused([head, googleToken(good).split('.')[1], signature].join('.'));
+  refused('nonsense');
 });

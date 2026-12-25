@@ -29,11 +29,16 @@ Approved on 2026-12-25: T1, T2 and T3, with the changes included below. T4 to T7
 | | T6.3 | Short user guide in Slovak. |
 | | T6.4 | Share the link with the group. |
 | **T7 Cottage (`AGO`)** | T7.1 | Last and low priority, used at most twice a year: two columns, one per night, no limit of 12. |
-| **T8 Admin verification** (proposed, waits for Q23 and Q24; before T6) | T8.1 | The backend decides who is an admin. Every admin action needs a key; the chosen name alone is not enough. |
-| | T8.2 | The owner is verified by Google once per device, on a script page that recognises the owner's account. The device then keeps a key. |
+| **T8 Admin verification** (approved, before T6) | T8.1 | The backend decides who is an admin. Every admin action needs a key; the chosen name alone is not enough. |
+| | T8.2 | Replaced by T9. |
 | | T8.3 | Other admins enter a password. Several wrong attempts lock the entry for a while. |
 | | T8.4 | The owner sets and cancels passwords on the Admin page. Only a salted hash is stored, in the script's private properties, never in the sheet or the repository. |
 | | T8.5 | Tests, deployment to the test copy, check on a phone. |
+| **T9 Sign in with Google** (approved, before T6) | T9.1 | A free Google Cloud project in the owner's account. Waits for the owner's answer about the public contact e-mail (Q27). |
+| | T9.2 | A sign-in button next to the list of names. |
+| | T9.3 | A private table of accounts, edited by the owner on the Admin page. |
+| | T9.4 | People without a Google account pick a name as before. |
+| | T9.5 | An admin with a listed account needs no password. |
 
 T1 to T4, T6.3 and T7 are done on the test copy. Next is T5, the trial. The owner sends the link to the testers.
 
@@ -54,6 +59,10 @@ T1 to T4, T6.3 and T7 are done on the test copy. Next is T5, the trial. The owne
 | Q18 | Install Firefox on the owner's computer for a test? | No. Firefox stays untested. |
 | Q19 | Does the page work on the owner's phone? | Yes. |
 | Q20 | What does `NEBUDE v MD` mean? | Not in the gym in Mlynská Dolina. The game was played in another gym. |
+| Q23 | Verification of admins (T8) | Approved. |
+| Q24 | Remember the device? | Yes. |
+| Q25 | E-mails outside the shared sheet? | Yes, in the script's private storage. |
+| Q26 | Sign in with Google (T9) instead of T8.2? | Yes. |
 | - | Pages | Four topics on separate pages: the nearest Friday with sign-up; names; later dates with one-tap yes or no; admin of dates and places. |
 | - | Nearest Friday | Always shown and always has a column. If there is no game, it says so. |
 | - | Answers | Yes and no are equal and prominent. "Rather yes" and "rather no" are exceptional and must look secondary. |

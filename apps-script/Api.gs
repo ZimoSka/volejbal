@@ -1,5 +1,6 @@
 /**
- * Web app for the page. There is no sign-in by design: the page sends the name chosen by the person.
+ * Web app for the page. Signing up needs no verification by design: the page sends the chosen name.
+ * Admin actions need a key, see Auth.gs.
  * Replies are always JSON: {ok: true, data} or {ok: false, error}.
  */
 
@@ -30,9 +31,11 @@ function handle(request) {
   return withLock(function () {
     var ctx = openAttendance();
     if (request.action === 'history') return readHistory(ctx, request);
+    if (action.owner) requireOwner(ctx, request);
+    if (action.admin) requireAdmin(ctx, request);
+    if (action.reply) return action.reply(ctx, request);
     var synced = syncSheet(ctx, 'tabuľka', '');
     if (request.action !== 'overview') {
-      if (action.admin) requireAdmin(ctx, request.actor);
       var actor = findPerson(synced.grid.people, request.actor).name;
       var noteChange = action.run(ctx, synced.grid, request);
       SpreadsheetApp.flush();
@@ -42,15 +45,21 @@ function handle(request) {
   });
 }
 
+/** Functions from other files are wrapped, because Google may load this file before them. */
 var ACTIONS = {
   overview: {},
   history: {},
+  login: { reply: function (ctx, request) { return login(ctx, request); } },
+  googleLogin: { reply: function (ctx, request) { return googleLogin(ctx, request); } },
+  accounts: { reply: function (ctx, request) { return listAccounts(ctx, request); }, owner: true },
+  setAccount: { reply: function (ctx, request) { return setAccount(ctx, request); }, owner: true },
   answer: { run: writeAnswer },
   addGuest: { run: addGuest },
   removeGuest: { run: removeGuest },
   setStatus: { run: setStatus, admin: true },
   addDate: { run: addDate, admin: true },
-  addCottage: { run: addCottage, admin: true }
+  addCottage: { run: addCottage, admin: true },
+  setPassword: { run: function (ctx, grid, request) { setPassword(ctx, request); }, owner: true }
 };
 
 /** The last write wins. Returns the hover note before and after, for the log. */
@@ -101,10 +110,6 @@ function readAdmins(ctx) {
   var tab = ctx.book.getSheetByName(ADMIN_TAB);
   return tab.getRange(1, 1, tab.getLastRow(), 1).getDisplayValues().slice(1)
     .map(function (row) { return cleanText(row[0]); }).filter(String);
-}
-
-function requireAdmin(ctx, actor) {
-  if (readAdmins(ctx).indexOf(cleanText(actor)) < 0) throw new Error('ADMIN_ONLY');
 }
 
 function overview(ctx, grid, state) {

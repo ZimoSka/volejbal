@@ -179,8 +179,20 @@ Timer cost: 288 runs a day at an assumed 3 seconds is about 15 minutes, against 
 Existing entries keep their current number as the starting order. Those without one follow in row order.
 Everything is developed in the test copy. The live script is replaced only in T6, after a backup of its source.
 
-## 7. Known limits, accepted by design
+## 7. Verification
 
-- Anyone with the link can sign up or off as anyone, including as an admin.
+Signing up needs no verification, by the owner's decision. Admin actions do. The backend checks it, the page only shows the right form.
+
+| Part | How it works |
+|---|---|
+| Sign in with Google | The page gets a signed token from Google and sends it to the backend, which checks the signature, the audience, the issuer and the expiry. The account's e-mail gives the person's name, so there is no name to pick. After the first sign-in the account is recognised by its permanent number. |
+| Accounts | E-mail and name pairs, edited by the owner on the Admin page. Stored in the script's private properties, because everybody with the link can read the sheet. `setup` adds the owner's own account. |
+| Password | For an admin without a listed Google account. The owner sets it on the Admin page. Only a salted hash is stored. Five wrong attempts lock the name for 15 minutes. |
+| Device key | Returned after either check and kept by the page for 180 days. It is signed by the backend. A change of the person's password or account cancels it. A cookie would not work reliably, because the page and the backend are on different sites. |
+| Owner | The first name in the protected `Admini` tab. Only the owner edits passwords and accounts. |
+
+## 8. Known limits, accepted by design
+
+- Anyone with the link can sign up or off as anyone. Admin actions in the app need a verified device (section 7). Whoever can edit the sheet can still change the time row there.
 - The app needs an internet connection.
 - A companion written as `a + Jana` is counted only if someone corrects the total by hand, as today. In the app, a companion is added as a separate guest, so no correction is needed.

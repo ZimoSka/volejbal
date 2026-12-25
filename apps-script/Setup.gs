@@ -3,6 +3,7 @@ function setup() {
   withLock(function () {
     var ctx = openAttendance();
     prepareTabs(ctx);
+    seedOwnerAccount(ctx);
     if (ctx.book.getSheetByName(STATE_TAB).getLastRow() < 2) seedState(ctx);
   });
   installTriggers();
@@ -14,6 +15,14 @@ function prepareTabs(ctx) {
   log.getRange(1, 6, 1, LOG_COLUMNS.length).setValues([LOG_COLUMNS]);
   if (!ctx.book.getSheetByName(STATE_TAB)) ctx.book.insertSheet(STATE_TAB, ctx.book.getNumSheets()).hideSheet();
   prepareAdminTab(ctx);
+}
+
+/** The person who runs setup owns the sheet, so their Google account belongs to the first admin. */
+function seedOwnerAccount(ctx) {
+  var accounts = readAccounts();
+  if (accounts[ownerName(ctx)]) return;
+  accounts[ownerName(ctx)] = { email: Session.getEffectiveUser().getEmail().toLowerCase() };
+  writeAccounts(accounts);
 }
 
 /** The list of admins. Everybody can read it, only the owner of the sheet can change it. */

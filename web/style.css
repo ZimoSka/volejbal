@@ -58,7 +58,7 @@ button.answer.chosen.no { background: #a32a1f; border-color: #a32a1f; }
 
 .line { display: flex; flex-wrap: wrap; margin: 8px -4px 0; }
 .line > * { margin: 4px; }
-.line input[type=text] { flex: 1 1 150px; min-width: 0; }
+.line input[type=text], .line input[type=password] { flex: 1 1 150px; min-width: 0; }
 .line select { flex: 1 1 140px; min-width: 0; }
 
 li { display: flex; align-items: baseline; padding: 6px 0; border-top: 1px solid #e6eaee; }
@@ -86,3 +86,5 @@ label input { display: block; width: 100%; margin-top: 4px; color: #1c2733; }
 .danger { color: #a32a1f; border-color: #a32a1f; font-weight: bold; }
 .when { flex: 0 0 104px; color: #51606f; }
 button.chosen:disabled { opacity: .85; }
+.or { text-align: center; color: #51606f; }
+form > label { margin: 10px 0 -4px; }
