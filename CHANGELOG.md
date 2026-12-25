@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.5.1 - 2026-12-25
+
+- Restored the references to people that 0.3.1 had removed.
+- Recorded the hosting decision: GitHub Pages.
+
 ## 0.5.0 - 2026-12-25
 
 - New proposal for the sign-up order and the log, based on comparing the sheet with its last known state.

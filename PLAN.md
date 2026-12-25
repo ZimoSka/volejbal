@@ -22,7 +22,7 @@ Approved on 2026-12-25: T1, T2 and T3, with the changes included below. T4 to T7
 | | T3.5 | "História": who signed up or changed something, and when. |
 | | T3.6 | Admin actions, shown only to admin names, also comfortable on a computer screen. |
 | | T3.7 | Test on a phone and in Edge, Chrome and Firefox on a computer. One admin has no smartphone and an unknown browser version, so the page avoids recent browser features. |
-| **T4 Hosting** | T4.1 | Publish the page (host: Q1) and make it addable to the home screen. |
+| **T4 Hosting** | T4.1 | Publish the page on GitHub Pages and make it addable to the home screen. |
 | **T5 Trial** | T5.1 | Two or three people use it against the test copy, while others edit that copy by hand. |
 | **T6 Go live** | T6.1 | Back up the live sheet. |
 | | T6.2 | Point the app at the live sheet and check one sign-up and one sign-off. |
@@ -34,7 +34,8 @@ Approved on 2026-12-25: T1, T2 and T3, with the changes included below. T4 to T7
 
 | # | Question | Decision |
 |---|---|---|
-| Q2 | Does the regular who never signs up take a place? | No, he is not counted. |
+| Q1 | Where will the page be hosted? | GitHub Pages. |
+| Q2 | Does "Nezapisany FICO" take a place? | No. His attendance cannot be predicted, so he is not counted. |
 | Q3 | Who are the admins? | The owner, plus people who look after the gym and attendance. They have no Google account and need none. |
 | Q4 | What is "AGO"? | A cottage weekend with the same group. The number of people and of nights (one or two) matters. It uses two columns: Friday to Saturday and Saturday to Sunday. |
 | Q5 | Language | Page and user guide in Slovak. Repository, code, architecture and developer documentation in English. |
@@ -48,4 +49,4 @@ Approved on 2026-12-25: T1, T2 and T3, with the changes included below. T4 to T7
 
 | # | Question | Proposed answer |
 |---|---|---|
-| Q1 | Where will the page be hosted? The owner is considering GitHub or Google. | GitHub Pages. See [docs/DESIGN.md](docs/DESIGN.md), section 5. |
+| Q16 | Is the proposal for order, log, notes and formatting approved? | See [docs/DESIGN.md](docs/DESIGN.md), sections 4 and 6. |

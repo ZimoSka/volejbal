@@ -12,7 +12,7 @@ Based on a read-only look at the live sheet on 2026-12-25. Items marked *(assump
 | Guest rows | `Host1` to `Host6`. The cell holds `a` plus a name, for example `aJana` or `a Jana`. |
 | Values | Mostly `a`/`A` (yes), `n`/`N` (no), `?` (maybe), sometimes with a note such as `a + Jana`. |
 | `Spolu hráčov` | Counts cells that start with `a`. A cell such as `a + Jana` counts as one person, so someone corrects the total by hand: the formula for 2026-12-25 ends with `+ 2`, and two other dates hold a typed number. |
-| Row below the total | Marks a regular who plays without signing up. Not part of the total. |
+| `Nezapisany FICO` | Usually 1. A regular who never signs up or says whether he is coming. |
 | `Log` | An existing script records manual edits: time, value, name, date. |
 | `AGO` columns | A weekend at a cottage with the same group, leaving on Friday after the game. The owner's convention is two columns, one per night. In 2026 each weekend has only one `AGO` column, and people wrote the night into the cell (`apiatok`). |
 | Cell notes | The existing script writes the sign-up number of a player into the note of the cell. |
@@ -52,11 +52,11 @@ Google's [quotas](https://developers.google.com/apps-script/guides/services/quot
 | [Skôr nie] [Nie]             |   |                              |
 |                              |   +------------------------------+
 | 1. Jana                      |
-| 2. Adam                      |   Admin names also see, per date:
-| 3. Nina (hosť)         [x]   |   [Zrušiť] [Obnoviť] [Čas]
+| 2. Peter                     |   Admin names also see, per date:
+| 3. Eva (hosť)          [x]   |   [Zrušiť] [Obnoviť] [Čas]
 | ...                          |   and [+ Termín]
 | Náhradníci                   |
-| 13. Oto                      |
+| 13. Karol                    |
 | [+ Pridať hosťa]             |
 +------------------------------+
 ```
@@ -94,7 +94,7 @@ An `AGO` date is shown as its own card, "Chata", next to the game on the same da
 | Guests | Listed separately as substitutes, with who added them. One guest per cell. When all six rows are full, the app says so. |
 | Log | See section 6. |
 | Cancelled date | An admin action writes `NEBUDE` to row 4. Existing sign-ups stay in place, so restoring the date brings them back. |
-| Regular who does not sign up | Not counted. The 13th person signed up is the first substitute. The app leaves that row alone. |
+| `Nezapisany FICO` | Does not take one of the 12 places, because his attendance cannot be predicted. The 13th person signed up is the first substitute. The app leaves that row alone. |
 | Cottage (`AGO`) | Two adjacent columns, one per night: Friday to Saturday and Saturday to Sunday. The app writes `a` or `n` into each column, so one night or both can be chosen. Each night has its own headcount. No limit of 12, no minimum and no substitutes. A lone `AGO` column, as in 2026, is shown as a single choice. |
 | Admins | People who look after the gym and attendance. They need no Google account: the admin actions run through the app like everything else. Their names are listed in the `app` tab, starting with the owner, who can add others there. |
 | Fewer than 8 | The app only shows a warning. An admin decides. |
