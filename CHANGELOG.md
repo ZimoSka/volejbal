@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.5.0 - 2026-12-25
+
+- New proposal for the sign-up order and the log, based on comparing the sheet with its last known state.
+- Corrected the cause of the missing numbers (M1).
+- Added notes, guests as permanent substitutes and the rule that nothing is recoloured.
+
 ## 0.4.0 - 2026-12-25
 
 - Added an analysis of the existing sheet script and a proposal for its modernisation.

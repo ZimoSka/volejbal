@@ -79,16 +79,20 @@ An `AGO` date is shown as its own card, "Chata", next to the game on the same da
 
 | Topic | Rule |
 |---|---|
-| Reading a cell | Ignore case and surrounding spaces. Starts with `a` = yes, starts with `n` = no, starts with `?` = undecided, empty = no answer. Anything else is shown as written and not counted. This is the sheet's own rule, except that the sheet does not ignore a leading space. |
+| Reading a cell | Ignore case and surrounding spaces. The first letter, and a `?` right after it, give the answer. The rest is the note, or the name in a guest row. Anything unclear is shown as written. |
 | Headcount shown | The value of `Spolu hráčov`, so the app and the sheet always agree, including corrections made by hand. If it is higher than the number of names, the difference is shown as "+2 bez mena". |
-| Answers | `a` = yes, `?a` = rather yes, `?n` = rather no, `n` = no. The two uncertain values start with `?`, so the sheet does not count them (Q8). An old plain `?` is shown as undecided. |
-| Writing a cell | One of the values above for players, `a <name>` for guests. Removing a guest clears the cell. |
+| Answers | `a` = yes, `a?` = rather yes, `n?` = rather no, `n` = no. "Rather yes" takes a place, and the sheet's own total counts it too. An old plain `?` is shown as undecided. |
+| Writing a cell | One of the values above for players, `a <name> (<who added them>)` for guests. Removing a guest clears the cell. |
+| Notes, yes and rather yes | In the cell after a comma: `a, prídem 15:30`. The app shows the note under the name. |
+| Notes, no and rather no | In the hover note of the cell. The sheet colours a cell green when it contains the letter "a" anywhere, so text such as `n, práca` would turn green. Text typed by hand is still read. |
+| Formatting | The app and the script never set colours or change conditional formatting. |
 | Finding the cell | Row by the name in column A, column by position plus its date. Never by a fixed address, because rows and columns get inserted. |
 | Simultaneous edits | No protection, by the owner's decision. The last write wins. |
 | Sign-up order | By the time of the "yes", see section 6. |
-| Substitutes | Everyone after 12th place in that order. They may still come and rotate. When someone signs off, the first substitute moves up. |
-| Guests | Take places in the same order as players. One guest per cell. When all six rows are full, the app says so. |
-| Log | Google [does not run edit triggers](https://developers.google.com/apps-script/guides/triggers) for changes made by a script, so the app writes its own rows to `Log`, marked as coming from the app. |
+| Order | Players by the time of their yes, then guests by theirs. A player who signs up later still goes ahead of every guest. |
+| Substitutes | Players from the 13th place, and guests always. When someone signs off, the first substitute moves up. |
+| Guests | Listed separately as substitutes, with who added them. One guest per cell. When all six rows are full, the app says so. |
+| Log | See section 6. |
 | Cancelled date | An admin action writes `NEBUDE` to row 4. Existing sign-ups stay in place, so restoring the date brings them back. |
 | Regular who does not sign up | Not counted. The 13th person signed up is the first substitute. The app leaves that row alone. |
 | Cottage (`AGO`) | Two adjacent columns, one per night: Friday to Saturday and Saturday to Sunday. The app writes `a` or `n` into each column, so one night or both can be chosen. Each night has its own headcount. No limit of 12, no minimum and no substitutes. A lone `AGO` column, as in 2026, is shown as a single choice. |
@@ -118,41 +122,55 @@ The page is plain files, so moving between hosts later means only a new link.
 
 ### What runs today
 
-One file with one function, `onEdit` (77 lines), started by Google after every manual edit. There are no other triggers,
-and the 16 runs of the last 7 days all succeeded, each taking 1.2 to 4.6 seconds. On a plain `a` it stores the time in
-the hidden tab `zapisy`, counts the plain `a` cells of that date and writes the count into the cell note as the sign-up
-number. Numbers above 12 turn red. On a sign-off it lowers the higher numbers by one. Every edit is appended to `Log`.
+One file with one function, `onEdit`, which Google may start after a manual edit. On a plain `a` it counts the plain `a`
+cells of that date, writes the count into the cell note as the sign-up number and turns numbers above 12 red. On a
+sign-off it lowers the higher numbers by one. Every edit it sees is appended to `Log`.
 
-### Where the numbers go wrong
+### Why it is unreliable
 
-Measured on the 45 dates played from 2026-01-09 to 2026-12-25. Causes come from reading the code and were not reproduced.
-
-| # | Finding | Cause in the code |
+| # | Finding | Cause |
 |---|---|---|
-| M1 | 97 of 380 plain `a` cells of players have no number, and 91 of those are missing from `Log` too | Only one cell per edit is handled, so filling or pasting several dates at once records just one. This is the likely cause, not a proven one. |
-| M2 | 15 of 45 dates have the same number twice, and on 11 dates the numbers disagree with the times in `Log` | The number is a count at that moment and is never recalculated. Typing `a` again gives the person a new, higher number. |
-| M3 | Guests get no number (79 guest entries) | Only rows 5 to 42 are counted, while the sheet's own total includes guests. |
-| M4 | `A`, `a + name` and similar get no number (21 player entries) | The comparison accepts only a lowercase `a` with nothing after it. |
-| M5 | Fixed row numbers 5, 42 and 43, and `zapisy` addressed by position | Inserting a row or a column shifts the data. The dates in `zapisy` already do not line up with the main tab. |
-| M6 | It reacts to edits on any tab | The tab is not checked. |
-| M7 | Entries made by the app would get no number | Google [does not run `onEdit`](https://developers.google.com/apps-script/guides/triggers) for changes made by a script. |
+| M1 | 97 of 380 plain `a` cells of players have no number, and 91 of those are missing from `Log` too. Three people account for most of the gaps: 115 of their 148 entries never reached `Log`. | `onEdit` is a simple trigger, and according to [a published test](https://gist.github.com/tanaikech/4c0067b5faec34e4c8a4b8d24a9350e5) those do not run for people who are not signed in to Google. An installable trigger does. This fits the data but was not reproduced here. |
+| M2 | 15 of 45 dates have the same number twice. | The number is a count at that moment and is never recalculated. Two people writing at once can get the same one. Typing `a` again gives a new, higher number. |
+| M4 | `A`, `a + name` and similar get no number. | Only an exact lowercase `a` is accepted. |
+| M5 | Inserting a row or a column shifts the data. | Row numbers are fixed in the code, and `zapisy` is addressed by position. |
+| M6 | Entries made by the app would get no number. | Google [does not run edit triggers](https://developers.google.com/apps-script/guides/triggers) for changes made by a script. |
 
-### Proposal
+### Proposal: compare the sheet, do not rely on single edits
 
-| # | Change | Solves |
+The backend keeps a copy of the last known state in a hidden tab. One function compares the sheet with that copy, logs
+every difference and recalculates the order. It does not matter who made the change, how, or in which browser.
+
+```
+edit in the sheet  --> installable trigger --+
+app writes         --> web app --------------+--> one function, one run at a time:
+every 5 minutes    --> timer ----------------+      compare -> log -> order -> save the copy
+```
+
+| # | Part | What it does |
 |---|---|---|
-| N1 | One shared function assigns the order. `onEdit` and the app both call it. | M7 |
-| N2 | The order is always recalculated for the whole date from the time of each "yes". Typing `a` again keeps the original time. | M2 |
-| N3 | Every cell of an edit is handled, including fills and pastes. | M1 |
-| N4 | The rules for reading a cell from section 4 apply. Rows are found by their labels, not by numbers. | M4, M5 |
-| N5 | Guests are part of the same order (question Q12). | M3 |
-| N6 | `Log` becomes the only record of times, found by name and date. `zapisy` is no longer written, but it is kept. | M5 |
-| N7 | Only the attendance tab is watched. | M6 |
-| N8 | The column is read and written in one step instead of cell by cell, which should shorten the run. | speed |
+| R1 | [Installable trigger](https://developers.google.com/apps-script/guides/triggers/installable) | Runs on Google's servers under the owner's account after an edit in the sheet, also for people who are not signed in. |
+| R2 | Timer every 5 minutes | Catches anything the trigger missed. The time in the log is then at most about 5 minutes late. |
+| R3 | App | Calls the same function right after its own write. |
+| R4 | [Script lock](https://developers.google.com/apps-script/reference/lock/lock-service) | Two changes at once are processed one after the other. This only protects the numbering. It never refuses anyone's entry. |
+| R5 | Order | Always recalculated for the whole date from the times. Repeating `a`, or changing between `a` and `a?`, keeps the place. Signing off loses it. |
+| R6 | Number in the sheet | Stays in the note of the player's cell. Guests get none. No colours are set, so the red font above 12 is dropped. |
 
-People see no difference in the sheet: the number stays in the cell note, above 12 stays red, and `Log` keeps its columns.
-Existing entries without a time keep their current number as a hint; those without a number follow in row order.
-All of this is developed in the test copy. The live script is replaced only in T6, after a backup of its source.
+Timer cost: 288 runs a day at an assumed 3 seconds is about 15 minutes, against a
+[limit of 90 minutes a day](https://developers.google.com/apps-script/guides/services/quotas).
+
+### Log
+
+`Log` stays and keeps its five columns. Three are added: old value, source (app or sheet) and who made the change.
+
+- For an entry from the app, "who" is the name chosen in the app.
+- For an entry in the sheet, Google does not reliably reveal the person. The log shows whose row changed, when, and from what to what.
+- The app gets a "História" screen with the newest changes first and a filter by date and player.
+
+### Start
+
+Existing entries keep their current number as the starting order. Those without one follow in row order.
+Everything is developed in the test copy. The live script is replaced only in T6, after a backup of its source.
 
 ## 7. Known limits, accepted by design
 
